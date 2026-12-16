@@ -26,12 +26,16 @@ section{border-radius:28px;background:var(--cream);border:1px solid var(--line);
 #main{width:min(388px,90vw);height:auto;cursor:pointer;max-height:35vh;object-fit:contain;filter:drop-shadow(0 9px 6px #913e1418)}
 #tools{border-top:1px solid var(--line);padding:14px 22px 8px}
 #play{border:1px solid var(--line);font-size:13px;padding:6px 13px;background:var(--paper)}
-#states{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:5px 15px 20px}
+#games,#states{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:5px 15px 20px}
+#games{grid-template-columns:repeat(9,1fr);padding:4px 15px 16px;border-bottom:1px solid var(--line)}
+#games button{padding:9px 2px;border-color:var(--line);font-weight:600;font-size:13px}
+#games button[aria-pressed=true]{border-color:#dd9c46}
+h2{font-size:15px;margin:13px 22px 5px}
 #states button{display:flex;align-items:center;flex-direction:column;gap:5px;font-size:13px;padding:8px 1px}
 #states canvas{width:100%;max-width:82px;height:auto}
 footer{color:var(--muted);font-size:13px;margin-top:14px}
 a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
-@media(max-width:750px){#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}nav button{font-size:13px;padding:8px 9px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
+@media(max-width:790px){#games{grid-template-columns:repeat(3,1fr)}#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}nav button{font-size:13px;padding:8px 9px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
 @media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
 </style>
 <main>
@@ -39,7 +43,9 @@ a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
 <section>
 <div id="stage"><span id="bubble">在这里陪你</span>
 <canvas width="768" height="512" id="main" role="button" aria-label="打招呼" tabindex="0"></canvas></div>
-<div id="tools"><strong>八组动作</strong><button id="play">循环演示</button></div>
+<div id="tools"><strong>双犬互动</strong><button id="play">循环演示</button></div>
+<div id="games" role="group" aria-label="选择互动"></div>
+<h2>日常动作</h2>
 <div id="states" role="group" aria-label="选择动作"></div>
 </section>
 <footer><span>点一下小狗，它会抬爪问好。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
@@ -58,22 +64,27 @@ const labels = ['待机','思考','跑腿','等确认','完成','出错','打盹
 const bubbles = ['在这里陪你','让我想想…','跑腿去啦','等你确认一下','做好啦！','遇到一点问题','眯一会儿…','嗨！']
 const ms = [295,190,95,225,125,218,430,155]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-const images = keys.map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
+const images = [...keys,'parts'].map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
 let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
 let auto = true, playing = !reduced, elapsed = reduced ? 5000 : 180, last = 0, follow = false
+let selected = null, gameTime = 0
 const sample = showTools.createShow(Math.random, true)
 const autoButton = document.createElement('button')
 autoButton.textContent = '自动出场'
-autoButton.onclick = () => { auto=true; playing=true; follow=false; dog=0; last=0; update() }
+autoButton.onclick = () => { selected=null;auto=true; playing=true; follow=false; dog=0; last=0; update() }
 $('nav').appendChild(autoButton)
 function renderShow(){
  clearTimeout(timer)
  const now=performance.now()
- if(last && playing && !document.hidden)elapsed+=Math.min(now-last,150)
+ if(last && playing && !document.hidden){
+   const dt=Math.min(now-last,150)
+   if(selected)gameTime+=dt
+   else elapsed+=dt
+ }
  last=now
- const scene=sample(elapsed)
+ const scene=selected?showTools.interaction(selected,gameTime%showTools.games[selected].ms):sample(elapsed)
  const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now) : scene
- showTools.drawShow($('#main'),{blue:images[2],yellow:images[1]},view)
+ showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3]},view)
  $('#main').dataset.scene=view.name
  $('#bubble').textContent=follow?bubbles[pose]:view.label||'在这里陪你'
  if((playing || (follow && !reduced)) && !document.hidden)timer=setTimeout(renderShow,view.delay)
@@ -101,7 +112,8 @@ function update(){
  $('#bubble').textContent=bubbles[pose]
  $('a').href=images[dog].src
  $('#play').textContent=auto?(playing?'暂停玩耍':'继续玩耍'):cycle?'停止轮播':'轮播全部'
- autoButton.setAttribute('aria-pressed',auto)
+ autoButton.setAttribute('aria-pressed',auto&&!selected)
+ $('#games').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.game===selected))
  $('a').textContent=auto?'保存同框精灵表 PNG ↓':'保存精灵表 PNG ↓'
  $('nav').querySelectorAll('button:not(:first-child)').forEach((b,i)=>b.setAttribute('aria-pressed',!auto && i===dog))
  $('#states').querySelectorAll('button').forEach((b,i)=>{
@@ -118,10 +130,19 @@ function update(){
    tick()
  }
 }
-function choose(index){pose=index;cycle=false;playing=false;follow=true;update()}
+function choose(index){selected=null;pose=index;cycle=false;playing=false;follow=true;update()}
+images[3].onload=()=>{if(auto)update()}
+images[3].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
+for (const [key,game] of Object.entries(showTools.games)){
+ const button=document.createElement('button')
+ button.textContent=game.title
+ button.dataset.game=key
+ button.onclick=()=>{selected=key;gameTime=0;auto=true;dog=0;follow=false;playing=true;last=0;update()}
+ $('#games').appendChild(button)
+}
 for (const [i,name] of names.entries()){
  const button=document.createElement('button');button.textContent=name
- button.onclick=()=>{auto=false;dog=i;cycle=!reduced;pose=0;update()}
+ button.onclick=()=>{selected=null;auto=false;dog=i;cycle=!reduced;pose=0;update()}
  images[i].onload=()=>{if(i===dog||auto)update()}
  images[i].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
  $('nav').appendChild(button)

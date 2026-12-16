@@ -120,3 +120,15 @@ test('auto keeps its selection while loading each solo actor independently', asy
   await ui.select('auto')
   assert.equal((await open().status()).pet.id, 'auto')
 })
+
+test('the two-row parts atlas is a read-only resource, never a selectable pet', async t => {
+  const open = await fixture(t)
+  const ui = open()
+  const result = await ui.call('/avatar?dog=parts&v=3')
+  assert.equal(result.status, 200)
+  const png = Buffer.from(await result.arrayBuffer())
+  assert.equal(png[25], 6)
+  assert.deepEqual(readPngSize(png), { width: 2560, height: 512 })
+  assert.equal((await ui.call('/select', { key: 'parts' })).status, 400)
+  assert.equal((await ui.status()).pet.id, 'auto')
+})

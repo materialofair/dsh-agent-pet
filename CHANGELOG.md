@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.3
+
+- Add nine two-dog interactions with a shuffled playlist, a studio picker and one-shot playback on the overlay.
+- Add side profiles, animated paws, quilted sleeves, tails and expressions. Draw toys and effects in the same coordinate space as the dogs.
+- Keep the poop gag exclusive to the dog in yellow. Both dogs can drink milk.
+- Include a new 40-second video and offline scene controls. Keep work states, reduced motion and fixed pet selections intact.
+
 ## 0.5.0-yorkies.2
 
 - Make alternating solo and joint visits the default, with independent motion, greetings and two ball games.

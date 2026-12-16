@@ -2,9 +2,9 @@
 
 [中文](README.md) · [Local preview](preview.html) · [MIT](LICENSE)
 
-Two small dogs in quilted vests accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair greet one another, pass a ball and chase it before one leaves. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The pets have descriptive outfit labels in the picker and no name badges.
+Two small dogs in quilted vests accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair play two ball games and pick from nine new scenes, including nose kisses, high fives, tug-of-war, a rubber duck tussle, a dust cloud, bubble popping, milk, a shared quilt and a poop gag where only the dog in yellow takes a bite. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The pets have descriptive outfit labels in the picker and no name badges.
 
-**[Watch the 40-second animation and playtime demo](media/dsh-yorkies-demo.mp4)** · [Download MP4](https://github.com/materialofair/dsh-agent-pet/raw/refs/heads/main/media/dsh-yorkies-demo.mp4)
+**[Watch nine interactions in 40 seconds](media/dsh-playmates.mp4)** · [Solo visits, ball games and agent states](media/dsh-yorkies-demo.mp4)
 
 ![Playtime](assets/yorkies-play.png)
 
@@ -21,10 +21,12 @@ The local installation links the folder. Keep it in place. Remove the plugin wit
 
 For an upgrade of a linked local installation, stop DSH Web, replace the plugin files in the existing location and restart DSH Web. Previously saved choices remain in effect. Open the palette button or the pet settings to select 自动出场 (automatic visits), the duo, the yellow vest, the blue vest, or the original pet. A previous import or an explicit petFile remains the initial choice on upgrade. Switching preserves the most recent custom image. Importing or generating a new custom image replaces that slot.
 
+Use the studio in automatic mode to preview a scene. When the agent is idle, 在桌宠上播放一次 plays it once on the overlay and then resumes the visit. The plugin is silent. Music and effects are exclusive to the demonstration video.
+
 Click an idle dog to wave. After one minute of idle time the dogs fall asleep. Thinking, tool execution, pending interaction, completion and error take priority. Drag to move. Hide with the × button and restore with the paw button.
 
 ## Assets and development
 
-Open preview.html from the extracted folder to watch a short playtime demo or play any of the eight loops. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. All sheets in pets/yorkies use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
+Open preview.html from the extracted folder to watch a short playtime demo or loop any of the nine interactions or eight agent poses. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. Keep the 10 × 2 parts.png atlas with the plugin. The three importable sheets use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
 
 Based on [materialofair/dsh-agent-pet](https://github.com/materialofair/dsh-agent-pet) at ebafb85, forked from [Noah-wang/dsh-agent-pet](https://github.com/Noah-wang/dsh-agent-pet). The package excludes source photos, videos and credentials. Online generation is optional and sends the submitted description to your configured provider.

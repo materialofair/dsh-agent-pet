@@ -27,7 +27,7 @@ section{border-radius:28px;background:var(--cream);border:1px solid var(--line);
 #tools{border-top:1px solid var(--line);padding:14px 22px 8px}
 #play{border:1px solid var(--line);font-size:13px;padding:6px 13px;background:var(--paper)}
 #games,#states{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:5px 15px 20px}
-#games{grid-template-columns:repeat(9,1fr);padding:4px 15px 16px;border-bottom:1px solid var(--line)}
+#games{grid-template-columns:repeat(8,1fr);padding:4px 15px 16px;border-bottom:1px solid var(--line)}
 #games button{padding:9px 2px;border-color:var(--line);font-weight:600;font-size:13px}
 #games button[aria-pressed=true]{border-color:#dd9c46}
 h2{font-size:15px;margin:13px 22px 5px}
@@ -35,7 +35,7 @@ h2{font-size:15px;margin:13px 22px 5px}
 #states canvas{width:100%;max-width:82px;height:auto}
 footer{color:var(--muted);font-size:13px;margin-top:14px}
 a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
-@media(max-width:790px){#games{grid-template-columns:repeat(3,1fr)}#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}nav button{font-size:13px;padding:8px 9px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
+@media(max-width:790px){#games{grid-template-columns:repeat(4,1fr)}#games button{font-size:12px}#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}nav button{font-size:13px;padding:8px 9px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
 @media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
 </style>
 <main>
@@ -48,7 +48,7 @@ a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
 <h2>日常动作</h2>
 <div id="states" role="group" aria-label="选择动作"></div>
 </section>
-<footer><span>点一下小狗，它会抬爪问好。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
+<footer><span>自动出场时，点小狗看小烟花。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
 </main>
 <script>
 // Only the playback helpers are used offline. No DSH service or network is needed.
@@ -67,7 +67,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const images = [...keys,'parts'].map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
 let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
 let auto = true, playing = !reduced, elapsed = reduced ? 5000 : 180, last = 0, follow = false
-let selected = null, gameTime = 0
+let selected = null, gameTime = 0, poseStart = 0
 const sample = showTools.createShow(Math.random, true)
 const autoButton = document.createElement('button')
 autoButton.textContent = '自动出场'
@@ -83,7 +83,7 @@ function renderShow(){
  }
  last=now
  const scene=selected?showTools.interaction(selected,gameTime%showTools.games[selected].ms):sample(elapsed)
- const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now) : scene
+ const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now - poseStart) : scene
  showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3]},view)
  $('#main').dataset.scene=view.name
  $('#bubble').textContent=follow?bubbles[pose]:view.label||'在这里陪你'
@@ -130,7 +130,7 @@ function update(){
    tick()
  }
 }
-function choose(index){selected=null;pose=index;cycle=false;playing=false;follow=true;update()}
+function choose(index){poseStart=performance.now();selected=null;pose=index;cycle=false;playing=false;follow=true;update()}
 images[3].onload=()=>{if(auto)update()}
 images[3].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
 for (const [key,game] of Object.entries(showTools.games)){

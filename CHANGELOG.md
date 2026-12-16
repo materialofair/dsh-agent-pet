@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.4
+
+- Add fireworks, a Christmas present, a rainbow shooting star, a butterfly, a snowman, magic and a confetti party.
+- Celebrate greetings and completed tasks with two brief bursts in automatic mode. Pause the show during other work.
+- Expand the picker and offline preview to 16 interactions and include a 40-second effects video.
+
 ## 0.5.0-yorkies.3
 
 - Add nine two-dog interactions with a shuffled playlist, a studio picker and one-shot playback on the overlay.

@@ -2,9 +2,9 @@
 
 [中文](README.md) · [Local preview](preview.html) · [MIT](LICENSE)
 
-Two small dogs in quilted vests accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair play two ball games and pick from nine new scenes, including nose kisses, high fives, tug-of-war, a rubber duck tussle, a dust cloud, bubble popping, milk, a shared quilt and a poop gag where only the dog in yellow takes a bite. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The pets have descriptive outfit labels in the picker and no name badges.
+Two small dogs in quilted vests accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair play two ball games and pick from 16 scenes, including nose kisses, high fives, tug-of-war, a rubber duck tussle, a dust cloud, bubble popping, milk, a shared quilt and a poop gag where only the dog in yellow takes a bite. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The pets have descriptive outfit labels in the picker and no name badges.
 
-**[Watch nine interactions in 40 seconds](media/dsh-playmates.mp4)** · [Solo visits, ball games and agent states](media/dsh-yorkies-demo.mp4)
+**[Fireworks and holiday scenes](media/dsh-festive.mp4)** · [Nine more interactions](media/dsh-playmates.mp4) · [Solo visits, ball games and agent states](media/dsh-yorkies-demo.mp4)
 
 ![Playtime](assets/yorkies-play.png)
 
@@ -23,10 +23,10 @@ For an upgrade of a linked local installation, stop DSH Web, replace the plugin 
 
 Use the studio in automatic mode to preview a scene. When the agent is idle, 在桌宠上播放一次 plays it once on the overlay and then resumes the visit. The plugin is silent. Music and effects are exclusive to the demonstration video.
 
-Click an idle dog to wave. After one minute of idle time the dogs fall asleep. Thinking, tool execution, pending interaction, completion and error take priority. Drag to move. Hide with the × button and restore with the paw button.
+Select 圣诞礼物 to open a shared present, grow a Christmas tree and light its star. The Christmas scene is available year-round. The first joint visit features fireworks. Other scenes include a rainbow shooting star, a butterfly, falling petals, snow, shrinking spells and a confetti party. Click an idle dog to wave and trigger a short burst in automatic mode. After one minute of idle time the dogs fall asleep. Thinking, tool execution, pending interaction, completion and error take priority. Drag to move. Hide with the × button and restore with the paw button.
 
 ## Assets and development
 
-Open preview.html from the extracted folder to watch a short playtime demo or loop any of the nine interactions or eight agent poses. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. Keep the 10 × 2 parts.png atlas with the plugin. The three importable sheets use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
+Open preview.html from the extracted folder to watch a short playtime demo or loop any of the 16 interactions or eight agent poses. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. Keep the 10 × 2 parts.png atlas with the plugin. The three importable sheets use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
 
 Based on [materialofair/dsh-agent-pet](https://github.com/materialofair/dsh-agent-pet) at ebafb85, forked from [Noah-wang/dsh-agent-pet](https://github.com/Noah-wang/dsh-agent-pet). The package excludes source photos, videos and credentials. Online generation is optional and sends the submitted description to your configured provider.

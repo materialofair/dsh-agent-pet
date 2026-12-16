@@ -68,13 +68,16 @@ test('each playlist visits every new game before reshuffling, with no gag in the
     const sample = createShow(() => random)
     const order = []
     let last
-    for (let t = 0; t < 425000; t += 200) {
+    // Each visit plays two games. Cover two full playlists at the longest visit duration.
+    const keys = Object.keys(games)
+    const visitMs = 27000 + 2 * Math.max(...Object.values(games).map(game => game.ms))
+    for (let t = 0; t < keys.length * visitMs; t += 200) {
       const { name, round } = sample(t)
       if (Object.hasOwn(games, name) && last !== name) order.push(name)
       if (round === 0) assert.notEqual(name, 'poop')
       last = name
     }
-    const keys = Object.keys(games)
+    assert.equal(order[0], 'fireworks')
     assert.ok(order.length >= 2 * keys.length)
     for (let i = 0; i < 2; i++) {
       assert.deepEqual(order.slice(i * keys.length, (i + 1) * keys.length).sort(), keys.sort())
@@ -139,4 +142,48 @@ test('both dogs meet at the kiss, grip opposite ends of the rope and fight over 
   const { actors, duck } = interaction('duck', 3750)
   assert.ok(actors.every(dog => dog.paws[1] === 1 &&
     Math.abs(dog.x + dog.dir * dog.reach - duck.x) < 17))
+})
+
+test('the Christmas present opens before the tree rises, then both dogs celebrate with the star', () => {
+  const moment = p => interaction('christmas', p * games.christmas.ms)
+  const closed = moment(.22)
+  assert.equal(closed.gift.open, 0)
+  assert.ok(closed.actors.every(d => d.christmas === 1 && d.paws[1] > .5))
+  const tree = moment(.59)
+  assert.equal(tree.gift.open, 1)
+  assert.equal(tree.gift.tree, 1)
+  assert.equal(tree.gift.lights, 0)
+  assert.ok(tree.gift.star > 0 && tree.gift.star < 1)
+  const lit = moment(.76)
+  assert.equal(lit.gift.star, 1)
+  assert.equal(lit.gift.lights, 1)
+  assert.ok(lit.actors.every(d => d.lift > 0 && d.face === 1))
+  assert.equal(moment(1).active, 0)
+})
+
+test('tap and completion get short celebrations while work, approval and naps clear effects', () => {
+  for (const name of ['fireworks', 'christmas', 'meteor', 'snow', 'magic', 'party', 'spring']) {
+    const scene = interaction(name, 2700)
+    for (const pose of ['greeting', 'done']) {
+      assert.equal(focusScene(scene, pose, 500).celebration, 500)
+      assert.equal(focusScene(scene, pose, 1830).celebration, undefined)
+    }
+    for (const pose of ['thinking', 'running_tool', 'waiting_approval', 'error', 'resting']) {
+      const focused = focusScene(scene, pose, 400)
+      for (const prop of ['sky', 'gift', 'star', 'snowman', 'spell', 'celebration', 'effects']) {
+        assert.equal(focused[prop], undefined)
+      }
+      assert.ok(focused.actors.every(d => !d.christmas && !d.wand && !d.party))
+    }
+    assert.deepEqual(scene, interaction(name, 2700))
+  }
+})
+
+test('dogs take turns casting spells and the star lands in the middle', () => {
+  const [left, right] = [.25, .75].map(p => interaction('magic', p * games.magic.ms))
+  assert.ok(left.actors[0].wand && left.actors[1].scale < .7)
+  assert.ok(right.actors[1].wand && right.actors[0].scale < .7)
+  const { star, actors } = interaction('meteor', games.meteor.ms * .82)
+  assert.equal(star.x, 150)
+  assert.ok(actors.every(d => d.paws[1] === 1 && Math.abs(d.x + d.dir * d.reach - star.x) <= 14))
 })

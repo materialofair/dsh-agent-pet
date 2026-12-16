@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.1
+
+- Add a local duo, two solo sheets, a persistent picker and an offline preview.
+- Add idle naps, click-to-greet, separate animation tempos and direct pose selection.
+- Support legacy pending interaction hooks and the DSH 0.3 session status API.
+
 ## 0.5.0 - 2026-09-08
 
 - The pet now actually animates. A generation produces a 6×8 frame-by-frame

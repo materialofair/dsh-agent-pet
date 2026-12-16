@@ -1,191 +1,90 @@
-<p align="center">
-  <img src="assets/poses.gif" alt="Momo 的八个循环动画：待命、思考、执行工具、等待确认、完成、出错、休息、打招呼" width="100%">
-</p>
+# DSH Agent Pet · 双犬同框
 
-<h1 align="center">DSH Agent Pet</h1>
+两只长毛小狗会在 DeepSeek Harness Web 的右下角陪你工作。初次安装默认双犬同框，蓝衣在左前方，黄衣在右后方。也可以分别显示。内置动画在本机播放，无需图片服务或 API Key。
 
-<p align="center">
-  <strong>一只住在 DeepSeek Harness Web UI 角落的宠物，跟着 Agent 换动作。</strong>
-</p>
+[English](README.en.md) · [本地预览](preview.html) · [MIT](LICENSE)
 
-<p align="center">
-  它思考的时候宠物抬爪，跑工具的时候宠物在跑，等你确认的时候宠物坐直了看着你。<br>
-  形象可以用一句话描述生成——用你自己的 API Key，或者拿提示词去任何生图 AI。
-</p>
-
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2EA44F?style=flat" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/DSH%20profile-web-4D6BFE?style=flat" alt="DSH web profile">
-  <img src="https://img.shields.io/badge/node-%E2%89%A522.19-5FA04E?style=flat" alt="Node 22.19+">
-  <img src="https://img.shields.io/badge/dependencies-0-6b6880?style=flat" alt="Zero runtime dependencies">
-</p>
-
-<p align="center">
-  中文 · <a href="README.en.md">English</a>
-</p>
-
-<p align="center">
-  <img src="assets/in-dsh.png" alt="Momo 在真实 DSH Web UI 右下角，执行工具时是奔跑姿势" width="100%">
-</p>
-
----
-
-## 每个状态一个循环动画
-
-大多数桌宠只有一张图，靠位移和缩放假装在动。这个插件不是——**一次生成会画出一张 6×8 的逐帧动画精灵表：八个状态，每个状态六帧**。界面按 Agent 当前状态切到对应那一行，再用 CSS `steps(6)` 逐帧播放。
-
-| 状态 | 循环动画 | 触发时机 |
-| --- | --- | --- |
-| `idle` | 呼吸起伏，耳朵尾巴轻摆 | 没事做 |
-| `thinking` | 爪子点下巴，头往上仰 | Agent 在思考 |
-| `running_tool` | 侧面跑步循环 | 正在执行工具 |
-| `waiting_approval` | 正面歪头看你，眨一次眼 | 等你确认 |
-| `done` | 下蹲、腾空举爪、落地 | 完成 |
-| `error` | 垂肩低头再抬起一点 | 出错 |
-| `resting` | 蜷着睡，呼吸起伏 | 预留 |
-| `greeting` | 举爪左右摆动 | 预留 |
-
-四十八格来自**同一次生成**，所以是同一只宠物。分开生成只会得到一堆长得像但不一样的动物——文生图没有记忆，角色一致性是这件事唯一的难点。
-
-后两行暂时没有触发来源，先占好位置，以后加状态不用重新生成形象。
-
----
-
-## 三种拥有一只宠物的方式
-
-### 1. 什么都不做
-
-装完就有一只内置的云朵猫 Momo，六个状态都能动。它是一张手写的 SVG，不需要任何 API Key、不联网。
-
-### 2. 用自己的 API Key 画一只
-
-<img src="assets/studio.png" alt="宠物工作室：名字、外观描述、画风、八格预览" width="420" align="right">
-
-在**设置 → 宠物**里，或者把鼠标移到宠物上点左上角的 🎨。填名字、外观描述（8–800 字符）、选画风，点「开始绘制」。
-
-插件会生成一张 6×8 的透明逐帧动画表并立刻替换当前形象。点「恢复默认」随时回到 Momo。
-
-画风预设：`auto`、`pixel`、`sticker`、`plush`、`flat-vector`、`3d-toy`。
-
-绘制需要图片服务的 Key，默认从 DSH 凭据服务读 `OPENAI_API_KEY`。没配置时工作室会直接告诉你，不会发请求。
-
-<br clear="right">
-
-### 3. 用别的 AI 画，再导进来（不需要 API Key）
-
-<img src="assets/export-prompt.png" alt="导出的精灵表提示词，可复制到任何生图 AI" width="420" align="right">
-
-展开「用别的 AI 生成」，点「生成提示词」，会给你一段**自包含**的提示词。
-
-复制到任何生图 AI——即梦、Midjourney、Nano Banana 都行——让它输出一张透明背景的 6×8 精灵表（八行状态，每行六帧），再点「⬆ 上传精灵表 PNG」选中那张图。
-
-**你不需要告诉插件这张图是几行几列**——导入时它会从图里的透明间隔自己数出来，单张图也认得。只有在那张图没有透明背景、或者格子挨得太紧认错了的时候，才需要展开「识别错了？手动指定」。
-
-这条路不需要任何 Key，也不产生费用。
-
-<br clear="right">
-
----
-
-## 设置页
-
-<p align="center">
-  <img src="assets/settings.png" alt="设置页里的宠物分区：形象工作室与外观开关" width="100%">
-</p>
-
-装好后设置页会多出一个**「宠物」**分区：上半部分是完整的形象工作室，下半部分是外观开关——显示气泡、播放动画、隐藏宠物、恢复默认位置。
-
-位置、隐藏状态和这些开关都存在 Host 侧，**刷新页面和重启都不会丢**。
-
----
+![八种动作轮播](assets/yorkies.gif)
 
 ## 安装
 
-需要 DSH 的 `web` profile。
+使用已安装 DSH 的电脑和 Node.js 22.19 或以上版本。解压后，把整个 `dsh-agent-pet` 文件夹放在以后可以一直保留的位置。先关闭现有 DSH Web，在该文件夹里打开终端。
+
+macOS 和 Linux
 
 ```bash
-dsh plugin --profile web add dsh-agent-pet
+dsh plugin --profile web add "$PWD"
+dsh --profile web
 ```
 
-从 Git 安装：
+Windows PowerShell
 
-```bash
-dsh plugin --profile web add github:Noah-wang/dsh-agent-pet
+```powershell
+dsh plugin --profile web add "$($PWD.Path)"
+dsh --profile web
 ```
 
-本地开发：
+DSH 会链接这个目录，安装后请保留它。如果有同名旧版本，先检查 Web profile 当前的安装来源，避免同时加载两份插件。本版沿用原插件的本地数据目录。已有导入形象或自定义 petFile 时，第一次启动会继续显示它。进入 **设置 → 宠物** 或点击宠物旁的 🎨，选择 **双犬同框**、**黄衣** 或 **蓝衣** 即可。形象选择保存在当前 DSH 环境中。
 
-```bash
-dsh plugin --profile web add /absolute/path/to/dsh-agent-pet
-```
+卸载命令为 `dsh plugin --profile web remove dsh-agent-pet`，完成后重启 DSH Web。
 
-装好后重启 DSH Web UI。卸载：
+## 使用
 
-```bash
-dsh plugin --profile web remove dsh-agent-pet
-```
+![宠物工作室](assets/yorkies-studio.png)
 
----
+- 点击空闲或睡着的小狗，它会抬爪问好。按 Tab 键聚焦后也可以按 Enter 或空格。
+- 拖动小狗可以移动位置。点右上角的 × 隐藏，点 🐾 显示。设置页可控制气泡、动画和位置。
+- 工作室里点单个动作预览，或选择播放动作预演。预演只影响工作室里的小狗。
+- 切换内置形象会保留最近一次自定义形象。导入或在线绘制新图会替换上一次自定义形象。删除自定义形象前会要求确认。
+- 如需单独看动画，直接用桌面浏览器打开解压后的 `preview.html`。它从同目录下的 pets 文件夹读取素材，可以切换形象、单独播放某个动作或下载 PNG。
 
-## 配置
+## 动画表
 
-在 profile 的 patch 层覆盖，全部可选：
+透明 PNG 每行一组动作，每组从左到右播放六帧。双犬同框单格为 384 × 256，两套单犬单格均为 256 × 256。下方三张图也可以在支持逐帧精灵表的原版插件中直接导入。
 
-| 配置项 | 默认值 | 说明 |
+| 形象 | 文件 | 尺寸 |
 | --- | --- | --- |
-| `apiKeyEnv` | `OPENAI_API_KEY` | 凭据引用名 |
-| `model` | `gpt-image-2` | 图片模型 |
-| `baseURL` | `https://api.openai.com/v1` | 图片服务地址，兼容 OpenAI 协议的端点都行 |
-| `quality` | `medium` | `low` / `medium` / `high` |
-| `dataDir` | `<DSH_HOME>/agent-pet` | 生成结果存放目录 |
-| `petFile` | 内置 `pets/default/pet.md` | 自定义宠物定义 |
-| `idleAfterMs` | `2400` | 完成/出错后回到待命的毫秒数 |
+| 双犬同框 | [duo.png](pets/yorkies/duo.png) | 2304 × 2048 |
+| 黄衣 | [yellow.png](pets/yorkies/yellow.png) | 1536 × 2048 |
+| 蓝衣 | [blue.png](pets/yorkies/blue.png) | 1536 × 2048 |
 
----
+原版导入时填写形象名称和至少 8 个字符的外观描述，展开「用别的 AI 生成」并上传 PNG。手动指定网格时填 6 列、8 行。休息和问好在本定制版中自动触发。
 
-## 隐私
+| 行 | 状态 | 动作和触发条件 |
+| --- | --- | --- |
+| 1 | idle | 待机时呼吸、眨眼和摆尾 |
+| 2 | thinking | 思考时抬爪托住下巴 |
+| 3 | running_tool | 工具运行时迈步小跑 |
+| 4 | waiting_approval | 当前会话有待确认请求时歪头抬眼 |
+| 5 | done | 完成时双爪举起、跳起再落地 |
+| 6 | error | 出错时低头垂耳 |
+| 7 | resting | 连续空闲 60 秒后趴在前爪上打盹 |
+| 8 | greeting | 初次显示、空闲时切换到小狗或轻点小狗时挥爪 |
 
-**插件不读取对话正文、工具参数、工具结果、API Key 或任何凭据。** 它只观察 Agent 生命周期事件和工具名称。
+后两组由内置小狗的客户端触发，Agent 开始工作时立即让位。正常的工具状态和审批优先。用户选择减少动态效果时停止逐帧播放。
 
-浏览器端只请求 DSH 本机同源接口，不访问第三方。绘制时 Key 由 DSH 凭据服务在 Host 进程内解析，不会进入浏览器状态、API 响应、日志或导出的宠物元数据。
+## 配置和数据
 
-只接受签名合法的 PNG，生成的 SVG/HTML 会被拒绝而不是执行。完整边界见 [`SECURITY.md`](SECURITY.md)。
+保持原插件的设置方式，可在 profile 的 patch 层覆盖。选择和偏好分别存入数据目录的 companion.json 和 prefs.json。上次导入或生成的文件单独存储。
 
----
+| 配置 | 默认值 | 用途 |
+| --- | --- | --- |
+| dataDir | DSH_HOME 下的 agent-pet | 用户形象与设置 |
+| petFile | 可选 | 自定义单帧宠物配置，未指定时工作室仍可选 Momo |
+| idleAfterMs | 2400 | 完成或出错后恢复待机的毫秒数 |
+| apiKeyEnv | OPENAI_API_KEY | 仅在线绘制使用的凭据引用 |
+| model | gpt-image-2 | 在线绘制模型 |
+| quality | medium | 在线绘制质量 |
+| baseURL | https://api.openai.com/v1 | 在线绘制服务地址 |
 
-## 自定义与交互
+仅使用小狗无需在线绘制。工作室中主动提交「开始绘制」会将描述发给配置的图片服务，可能产生费用。插件包只包含绘制后的精灵表、代码与演示文件。原始照片、视频和凭据均未打包。详见 [SECURITY.md](SECURITY.md)。
 
-- 拖拽移动，右上角 × 隐藏，变成 🐾 圆钮点回来。位置和隐藏状态都会记住
-- 尊重 `prefers-reduced-motion`，开了就全部静止
-- 编辑 `pets/default/pet.md` 可以改名字、形象和每个状态的短文案。`avatar` 只接受 `pet.md` 同目录下的相对路径；Markdown 不会执行脚本、命令或 HTML
+## 开发
 
-本地切状态调试：
+本版基于 [materialofair/dsh-agent-pet](https://github.com/materialofair/dsh-agent-pet) 的 ebafb85，原项目为 [Noah-wang/dsh-agent-pet](https://github.com/Noah-wang/dsh-agent-pet)。保留原来的模块加载方式和 React 客户端。日常安装只用已经打包的 PNG。
 
-```bash
-curl -X POST http://127.0.0.1:3080/api/agent-pet \
-  -H 'content-type: application/json' \
-  -d '{"state":"running_tool"}'
-```
+- 运行 `npm test` 和 `npm run check` 验证服务端、状态映射、形象切换与存储。
+- `tools/yorkies.js` 为分层 Canvas 矢量绘制源码，耳朵、眼睛、毛发、爪子、背心和尾巴可单独调整。重新出图时在开发目录安装 Playwright 和 Chromium，再运行 `node tools/render-yorkies.mjs`。也可以通过环境变量 CHROMIUM 指定浏览器可执行文件。脚本会检查每一格的透明边距。
+- `lib/companions.js` 定义内置选项，`lib/client.js` 处理动作时序、工作室和本地交互。切换请求仅接受预设选项键。
 
----
-
-## 实现说明
-
-- **零运行时依赖**，只有 React 的 peer dependency
-- 精灵表用 CSS `background-position` 按像素取格，动画用 `steps()` 推进，**两端都不解码图片**
-- 单帧形象（内置 Momo、旧数据、用户上传的单图）走 `background-size: contain`，不变形
-- 生成结果原子落盘，重启后保留
-
----
-
-## 当前范围
-
-`0.5.0`。已支持逐帧动画精灵表生成、提示词导出、外部精灵表导入、设置页与持久化偏好，以及 npm、Git 或本地安装。
-
-暂不包含社区账号提交、云同步、ESP32 通信或可执行的第三方宠物插件。
-
----
-
-## 许可证
-
-[MIT](LICENSE)
+![DSH Web 实机预览](assets/yorkies-in-dsh.png)

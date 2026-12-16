@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双犬同框 · DSH Agent Pet</title>
+<style>
+*{box-sizing:border-box}
+:root{--cream:#fffdf6;--ink:#472f28;--paper:#f8f3e8;--line:#e7ddce;--muted:#84685a;--selected:#ffedbb;--accent:#9f5b2d}
+body{color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,"PingFang SC",sans-serif;margin:0}
+main{width:min(900px,93vw);margin:clamp(16px,6vh,64px) auto}
+header,footer,nav,#tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin:0 0 20px}
+h1{font-size:22px;margin:0}
+small{font:600 11px/1.5 system-ui;letter-spacing:.15em;color:var(--muted)}
+button,a{font:inherit;color:inherit;cursor:pointer;border:none;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:transparent;border:1px solid transparent;border-radius:13px;padding:9px 15px;transition:background .15s}
+button:focus-visible,a:focus-visible{outline:3px solid #4685db}
+button:hover,a:hover{background:var(--selected)}
+button[aria-pressed=true]{background:var(--selected);border-color:#dd9c46}
+nav{gap:2px;padding:4px;border:1px solid var(--line);border-radius:17px;background:var(--cream)}
+nav button{font-size:14px;font-weight:600}
+section{border-radius:28px;background:var(--cream);border:1px solid var(--line);box-shadow:0 16px 46px #92592c0c;overflow:hidden}
+#stage{align-items:center;display:flex;flex-direction:column;padding:24px 0 14px;background:radial-gradient(#be8e4519 1.2px,transparent 1.2px) 0 0 / 23px 23px,linear-gradient(156deg,#fff6dd,#ffebdb);position:relative}
+#bubble{background:white;border-radius:19px;padding:9px 21px;position:relative;font-weight:600;box-shadow:0 6px 18px #77432512;color:#482e29}
+#bubble:after{content:"";width:13px;height:13px;background:white;position:absolute;bottom:-6px;left:calc(50% - 7px);transform:rotate(45deg);border-radius:3px}
+#main{width:min(388px,90vw);height:auto;cursor:pointer;max-height:35vh;object-fit:contain;filter:drop-shadow(0 9px 6px #913e1418)}
+#tools{border-top:1px solid var(--line);padding:14px 22px 8px}
+#play{border:1px solid var(--line);font-size:13px;padding:6px 13px;background:var(--paper)}
+#states{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:5px 15px 20px}
+#states button{display:flex;align-items:center;flex-direction:column;gap:5px;font-size:13px;padding:8px 1px}
+#states canvas{width:100%;max-width:82px;height:auto}
+footer{color:var(--muted);font-size:13px;margin-top:14px}
+a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
+@media(max-width:750px){#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
+@media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
+</style>
+<main>
+<header><div><small>DSH AGENT PET</small><h1>小狗动作预览</h1></div><nav aria-label="选择形象"></nav></header>
+<section>
+<div id="stage"><span id="bubble">在这里陪你</span>
+<canvas width="768" height="512" id="main" role="button" aria-label="打招呼" tabindex="0"></canvas></div>
+<div id="tools"><strong>八组动作</strong><button id="play">循环演示</button></div>
+<div id="states" role="group" aria-label="选择动作"></div>
+</section>
+<footer><span>点一下小狗，它会抬爪问好。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
+</main>
+<script>
+const $ = s => document.querySelector(s)
+const names = ['双犬同框','黄衣','蓝衣']
+const keys = ['duo','yellow','blue']
+const labels = ['待机','思考','跑腿','等确认','完成','出错','打盹','问好']
+const bubbles = ['在这里陪你','让我想想…','跑腿去啦','等你确认一下','做好啦！','遇到一点问题','眯一会儿…','嗨！']
+const ms = [295,190,95,225,125,218,430,155]
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const images = keys.map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
+let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
+function draw(canvas, row, col) {
+ const ctx=canvas.getContext('2d'), img=images[dog], w=dog ? 256 : 384
+ ctx.clearRect(0,0,canvas.width,canvas.height)
+ ctx.imageSmoothingQuality='high'
+ ctx.drawImage(img,w*col,256*row,w,256,canvas.width/2-w*canvas.height/512,0,w*canvas.height/256,canvas.height)
+}
+function tick(){
+ clearTimeout(timer)
+ if(!images[dog].naturalWidth)return
+ draw($('#main'),pose,frame%6)
+ frame++
+ if(reduced && !cycle)return
+ timer=setTimeout(()=>{
+   if(cycle && frame>=6 && !(frame%6) && frame*ms[pose]>=1650){pose=(pose+1)%8; update()}
+   else tick()
+ },ms[pose])
+}
+function update(){
+ frame=0
+ $('#bubble').textContent=bubbles[pose]
+ $('a').href=images[dog].src
+ $('#play').textContent=cycle?'停止轮播':'轮播全部'
+ $('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===dog))
+ $('#states').querySelectorAll('button').forEach((b,i)=>{
+   b.setAttribute('aria-pressed',i===pose)
+   if(images[dog].naturalWidth)draw(b.querySelector('canvas'),i,i===4?3:0)
+ })
+ tick()
+}
+function choose(index){pose=index;cycle=false;update()}
+for (const [i,name] of names.entries()){
+ const button=document.createElement('button');button.textContent=name
+ button.onclick=()=>{dog=i;update()}
+ images[i].onload=()=>{if(i===dog)update()}
+ images[i].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
+ $('nav').appendChild(button)
+}
+for (const [i,label] of labels.entries()){
+ const b=document.createElement('button')
+ b.innerHTML='<canvas width="180" height="120" aria-hidden="true"></canvas>'+label
+ b.onclick=()=>choose(i)
+ $('#states').appendChild(b)
+}
+$('#play').onclick=()=>{cycle=!cycle;update()}
+$('#main').onclick=()=>choose(7)
+$('#main').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(7)}}
+update()
+</script>
+</html>

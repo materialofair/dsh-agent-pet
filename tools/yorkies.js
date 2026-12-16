@@ -1,0 +1,323 @@
+// Original Canvas artwork. The runtime only needs the three baked PNGs.
+// Local space: y=0 is the forehead, body space: y=238 is the contact line.
+export function drawYorkieFrame(ctx, variant, row, frame) {
+  const c = ctx
+  const tau = 2 * Math.PI
+  const ink = '#492924'
+  const coffee = '#67372a'
+  const cream = '#fff2d3'
+  const cocoa = '#2c191c'
+  const silk = '#ffd997'
+  const honey = '#d98442'
+  const coat = '#aa512b'
+  const blush = '#ff9682'
+  const fur = '#f1ad61'
+  const both = [-1, 1]
+  c.lineCap = c.lineJoin = 'round'
+
+  function at(x, y, angle, fn, sx = 1, sy = sx) {
+    c.save()
+    c.translate(x, y)
+    c.rotate(angle)
+    c.scale(sx, sy)
+    fn()
+    c.restore()
+  }
+  function paint(shape, fill, stroke, w) {
+    if (fill) { c.fillStyle = fill; c.fill(shape) }
+    if (stroke) { c.lineWidth = w; c.strokeStyle = stroke; c.stroke(shape) }
+  }
+  function path(d, fill, stroke = null, width = 3.5) {
+    paint(new Path2D(d), fill, stroke, width)
+  }
+  function line(d, stroke, w = 3) { path(d, null, stroke, w) }
+  function oval(x, y, rx, ry, color, stroke, w = 3, a = 0) {
+    const shape = new Path2D()
+    shape.ellipse(x, y, rx, ry, a, 0, tau)
+    paint(shape, color, stroke, w)
+  }
+  function grad(y1, y2, ...colors) {
+    const g = c.createLinearGradient(0, y1, 0, y2)
+    colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color))
+    return g
+  }
+  function star(x, y, s, color = '#ffd55d') {
+    at(x, y, 0, () => path('M0 -11 Q1.6 -1.7 9 0 Q1 2 0 11 Q-2 2 -9 0 Q-1.4 -2 0 -11Z', color, '#9c5529', 1.7), s)
+  }
+
+  function dog(blue, f, pair) {
+    const t = f / 6 * tau
+    const sw = Math.sin(t), up = Math.cos(t)
+    const phase = blue ? -1 : 1
+    const sleep = row === 6, run = row === 2, think = row === 1
+    const yay = row === 4, wait = row === 3, sad = row === 5, hi = row === 7
+    const main = blue ? '#b86332' : '#d3803d'
+    const light = blue ? '#efa85b' : '#ffc677'
+    const shade = blue ? '#74351f' : '#934421'
+    const trim = blue ? '#99c7f8' : '#fff2ae'
+    const jacket = blue ? '#385584' : '#ffcd39'
+    const seam = blue ? '#192c55' : '#c4771d'
+    const jacketFill = (y1, y2) => grad(y1, y2, trim, jacket, jacket, seam)
+    const lift = yay ? [0, -5, 13, 28, 22, 3][f] : 0
+    const focus = run ? 6 : think ? phase * 4 : pair && !run ? -phase * 2.4 : 0
+    const look = think ? -3 : wait ? -1.6 : sad ? 2 : 0
+    const tilt = phase * (think ? -.17 - .075 * sw : wait ? .29 * up : sleep ? -.17 : sad ? -.09 :
+      hi ? .10 + .06 * up : yay ? -.07 * sw : .035 * sw - .03)
+    const blink = sleep || (row === 0 && f === (blue ? 1 : 4)) || (wait && f === 2)
+    const smiling = (yay && f >= 2 && f <= 4) || (hi && f === 3)
+    const flap = (sad ? .34 : sleep ? .32 : run ? .39 : 0) + (wait ? .11 : .065) * sw
+    const wave = hi ? .4 * sw : 0
+
+    // Two pet-specific silhouettes. The dark vest has longer, wind-swept ear tips.
+    function ear(sign) {
+      at(49 * sign, -33, sign * (flap + (blue ? .1 : -.04) + .05 * sign * up), () => {
+        const contour = blue
+          ? 'M-31 -3 C-26 -24 -4 -49 36 -65 L34 -58 Q48 -63 51 -57 Q39 -54 42 -37 Q50 -19 46 -11 L50 -13 Q49 -2 41 5 L48 2 Q45 13 34 20 L39 21 Q22 35 2 29Z'
+          : 'M-31 -4 Q-26 -42 -5 -57 Q9 -68 30 -56 L29 -62 Q47 -48 43 -27 L48 -33 Q53 -16 43 -5 L50 -10 Q49 1 37 10 L46 8 Q37 29 11 33Z'
+        path(contour, grad(-60, 15, light, main, shade), ink, 4)
+        path('M-17 -10 Q-10 -40 21 -49 Q40 -24 27 1 L32 -3 Q28 12 8 18Z',
+          grad(-46, 10, '#532826', '#81392a', '#e38258'), coffee, 2.6)
+        path('M-7 -21 Q1 -37 17 -39 Q30 -23 22 -7 L20 -17 Q12 -10 7 4 L3 -15Z', '#df8365')
+        path('M-3 -6 Q10 -28 19 -29 Q13 -20 12 -12 L23 -17 Q19 -2 10 3Z', '#f9af84')
+        path(blue ? 'M-20 -28 Q1 -49 30 -58 Q11 -46 1 -36 L6 -45Z' :
+          'M-16 -33 Q-1 -65 24 -55 Q1 -54 -9 -31 L-8 -43Z', silk)
+        path('M33 -34 Q42 -16 30 -3 Q40 -13 42 -22 L39 -9 Q37 2 24 8Z', '#f5ac51')
+        line('M-13 -28 Q-5 -46 7 -50', cream, 2.4)
+      }, sign, 1)
+    }
+
+    function eye(sign) {
+      const y = blue ? 10 : 9
+      at(sign * (blue ? 34 : 33), y, sad ? -.19 * sign : 0, () => {
+        if (blink || smiling) {
+          line(smiling ? 'M-12 3 Q-1 -13 12 3' : 'M-12 0 Q0 12 12 0', cocoa, 5)
+          if (sleep) line('M9 2 l5 1', cocoa, 3.2)
+          return
+        }
+        const r = blue ? 13.9 : 13.1
+        oval(0, 1, r + 2.2, r + 2.6, '#7a3f29')
+        oval(0, 1, r + .6, r + .7, '#fff4dc')
+        oval(focus * .49, 0, r - .15, r + .35, grad(-12, 15, '#241820', '#422023', '#aa5c2c'), '#28191a', 2.5)
+        oval(focus * .75, look - 1, r - 2.6, r - 1.7, '#20181d')
+        oval(-4.2 + focus * .63, -5.2 + look, 4.4, 4.2, '#fffefb')
+        oval(5 + focus * .46, 4.8 + look, 1.9, 1.9, '#ffe7b5')
+        line('M-5 11 Q-1 13 3 11', '#f8b869', 1.5)
+        if (sad) line('M-10 -19 Q-3 -16 8 -22', coffee, 3.5)
+      })
+    }
+
+    function clip() {
+      at(0, -31, -.16, () => {
+        const shape = 'M-15 -7 C-24 -19 -34 -5 -26 0 C-32 10 -21 16 -14 6 L14 6 C22 16 33 9 26 0 C34 -8 22 -18 15 -7Z'
+        at(0, 3, 0, () => path(shape, '#712d24aa', '#733f32', 2.5))
+        path(shape, grad(-10, 8, '#fff1dd', '#ffb5bc', '#ff91a3'), '#772f35', 2.6)
+        line('M-14 -3 L14 -3', '#fff4f0', 2)
+        for (const x of [-21, 21]) {
+          oval(x, -4.6, 2.5, 2.5, '#ef4862')
+          oval(x, 4, 2.5, 2.5, '#258b71')
+        }
+        line('M-12 0 H12', '#ac5853', 2.8)
+      })
+    }
+
+    function head() {
+      ear(-1); ear(1)
+      path('M-73 -8 Q-80 -48 -38 -53 Q-18 -62 -5 -53 Q10 -65 32 -54 Q76 -51 76 -8 Q85 5 82 21 L78 15 Q86 31 75 44 L72 37 Q65 55 45 58 L49 51 Q28 64 12 61 L16 65 Q-3 68 -19 61 L-19 65 Q-43 60 -51 51 L-49 57 Q-68 52 -74 37 L-79 43 Q-86 29 -78 14 L-84 20 Q-86 5 -73 -8Z',
+        grad(-50, 63, light, main, shade), ink, 4.2)
+      for (const s of both) at(0, 0, 0, () => {
+        path('M16 -15 C41 -37 73 -20 75 11 Q67 3 64 4 Q82 23 73 32 L69 23 Q62 47 40 51 L17 43Z', grad(-25, 49, shade, '#a75527', light))
+        path('M41 4 Q58 -5 71 10 Q59 4 54 10 Q73 12 75 24 Q64 16 55 21 L32 22Z', main)
+        path('M46 21 Q60 14 70 23 Q64 22 61 26 L69 27 Q63 42 41 44Z', '#e48e46')
+        path('M39 31 Q55 20 65 26 Q53 25 50 32 L61 31 Q56 40 36 44Z', light)
+        path('M0 -30 Q14 -10 29 10 Q15 8 16 16 L0 28Z', grad(-30, 21, shade, main, silk))
+        path('M25 -11 Q44 -19 52 -5 Q43 -10 30 0Z', light)
+        oval(50, 25, 10, 4.8, '#ff9573be', null, 0, -.14)
+        line('M49 23 l-2 4 M55 23 l-2 3', '#ffcb97', 1.6)
+      }, s, 1)
+      // Cream beard, whiskers and chin.
+      path('M-39 40 Q-28 63 -9 59 L-13 63 Q2 68 15 60 L13 64 Q33 59 40 40Z', grad(38, 64, '#edac61', '#fff0c7'))
+      for (const s of both) eye(s)
+      for (const s of both) at(0, 0, 0, () => {
+        path('M0 14 Q11 7 21 22 Q40 32 53 28 L45 35 L58 35 Q52 43 39 45 L44 48 Q29 56 16 51 L19 54 Q7 54 0 49Z',
+          grad(13, 53, silk, blue ? '#f1b669' : '#ffe3af', '#d6823f'))
+        path('M9 19 Q19 19 28 28 L20 26 Q30 35 41 34 Q24 39 14 31 L20 39 L5 34Z', blue ? '#ffd697' : cream)
+        path('M17 40 Q31 42 47 37 Q38 45 22 45Z', silk)
+      }, s, 1)
+      const tongue = (blue || hi || yay || (wait && f === 4)) && !sleep && !sad && !think
+      if (tongue) {
+        at(0, 39, -.06, () => {
+          path('M-11 0 Q-1 4 11 0 L10 6 C10 18 -9 19 -10 6Z',
+            grad(0, 14, '#d34459', '#ff8e91'), cocoa, 2.8)
+          line('M0 2 V8', '#bb3f52', 1.9)
+          line('M3 11 l2 -1', '#ffcfbe', 1.8)
+        }, 1, (blue ? .84 : 1) + .13 * sw)
+      }
+      line(sad ? 'M-11 45 Q0 36 11 45 M0 32 V40' :
+        'M0 32 V38 M-15 38 Q-9 45 0 38 Q8 45 15 38', cocoa, 3.1)
+      path('M-12 25 C-12 17 12 17 12 25 Q10 34 0 35 Q-11 33 -12 25Z', '#2b2023', '#24161a', 2.3)
+      oval(-3, 23.5, 5.5, 2, '#807777', null, 0, -.16)
+      oval(-6, 23, 1.9, 1.35, '#efe3d7')
+      // A centre part with staggered locks. The tips follow the ears with a delay.
+      for (const s of both) at(0, -3, .018 * sw, () => {
+        path('M-3 -46 C11 -67 37 -64 54 -48 Q79 -43 84 -12 L78 -17 Q85 -2 77 10 Q70 -4 53 -8 L59 -2 Q35 -11 22 -5 L28 -10 Q11 -7 5 6 L0 -12Z',
+          grad(-57, -1, light, main, honey, shade), '#743b23', 2.1)
+        path('M3 -26 Q9 -61 43 -51 Q32 -52 21 -45 Q51 -55 69 -29 Q54 -40 38 -37 Q21 -36 9 -16 L15 -34Z',
+          grad(-55, -15, silk, light, main))
+        path('M16 -15 Q31 -36 57 -30 L48 -30 Q68 -26 75 -12 Q53 -28 33 -18 L41 -23Z', light)
+        path('M10 -34 Q15 -50 28 -51 Q18 -46 15 -40 L22 -44Z', cream)
+        path('M26 -33 Q45 -46 57 -37 Q46 -40 34 -33 L40 -39Z', '#ffdfa3')
+        line('M54 -43 Q74 -35 77 -20', '#ffcc7b', 2.4)
+      }, s, 1)
+      path('M-9 -41 Q-7 -56 -19 -62 Q-6 -62 0 -55 Q4 -68 18 -66 Q9 -59 12 -48 Q5 -28 0 -16Z', grad(-65, -18, silk, main, shade))
+      path('M-4 -46 Q-3 -57 5 -60 Q1 -55 3 -44 L0 -36Z', silk)
+      if (!blue) clip()
+      else {
+        path('M-18 -53 Q-9 -67 13 -57 L9 -61 Q21 -60 24 -50 Q8 -54 3 -31 L1 -40 Q-8 -25 -2 -10 Q-24 -22 -18 -41 L-25 -32Z',
+          grad(-60, -12, silk, light, main), '#994e28', 1.9)
+        path('M-14 -38 Q-9 -57 12 -54 Q0 -53 -5 -42 L-6 -47Z', cream)
+      }
+    }
+    function paw(pads = false) {
+      path('M-18 0 Q-17 -14 -8 -13 Q1 -20 9 -13 Q20 -12 19 2 Q22 14 1 14 Q-20 15 -18 0Z',
+        grad(-15, 15, light, silk, '#fff3cd'), ink, 3.4)
+      if (pads) {
+        for (const [x, y] of [[-10, -4], [0, -8], [10, -4]]) oval(x, y, 3.3, 3.9, '#a95541')
+        path('M-9 6 Q-8 1 0 -1 Q10 0 9 7 Q7 11 1 9 Q-10 11 -9 6Z', '#bf6052')
+      } else {
+        line('M-6 12 Q-8 8 -6 5 M6 12 Q4 7 6 5', '#a66238', 2.6)
+      }
+    }
+
+    function tail() {
+      path('M-2 0 Q14 -6 15 -28 L20 -23 Q21 -43 48 -54 L45 -44 Q52 -47 53 -52 Q57 -38 53 -30 L60 -35 Q60 -11 34 -5 L39 -3 Q14 13 0 12Z',
+        grad(-52, 8, light, main, shade), ink, 3.7)
+      path('M23 -26 Q26 -37 43 -48 L40 -39 L49 -43 Q49 -28 34 -23 L38 -29Z', silk)
+      path('M7 4 Q30 -2 40 -16 L32 -11 Q40 -12 52 -23 Q45 -11 30 -9 L32 -7Z', light)
+    }
+    // Shoulder/elbow/toe positions vary separately, so a planted foot stays still.
+    function limb(x, y, ex, ey, tx, ty, angle = 0, pads = false, back = false) {
+      const d = 'M' + x + ' ' + y + ' Q' + ex + ' ' + ey + ' ' + tx + ' ' + ty
+      line(d, ink, 29)
+      line(d, grad(y, ty + 2, shade, back ? main : light), 22)
+      at(tx, ty, angle, () => paw(pads), back ? .88 : 1)
+    }
+
+    function coatFront(m) {
+      at(0, 186 + m, 0, () => {
+        path('M-40 -37 C-59 -34 -63 0 -55 17 Q-50 42 0 40 Q53 43 56 15 C62 -13 53 -38 36 -39Z',
+          jacketFill(-22, 48), ink, 4)
+        line('M-52 11 Q-3 29 54 9 M0 -9 V37', seam, 3)
+        line('M-49 22 Q0 46 50 22', trim, 3.6)
+        for (const s of both) at(0, 0, 0, () => {
+          line('M32 -5 Q50 0 46 19', seam, 11)
+          line('M32 -5 Q49 0 46 19', trim, 6)
+        }, s, 1)
+        path('M-29 -27 L25 -25 Q32 -9 21 3 L22 -4 Q16 7 7 10 L10 4 L0 14 L-13 4 L-12 10 Q-23 6 -29 -10Z',
+          grad(-15, 10, '#d99856', cream), '#a66635', 2.2)
+        oval(0, 20, 6.2, 6.2, blue ? '#ffce5a' : '#f9ae16', blue ? ink : '#a85a21', 2)
+        oval(-1, 18, 2.6, 1.6, '#fff5ba')
+      })
+    }
+
+    if (run) {
+      // Little gallop. Reach, collect, push off, flight, land.
+      const bounce = [0, 5, -4, -11, -8, -3][f]
+      const ground = 220
+      at(-72, 169 + bounce, .04 + sw * .24, tail, -.73, .86)
+      const footX = [36, 16, -15, -34, -12, 21]
+      const footY = [3, 7, 7, -11, -25, -16]
+      function stride(front, far) {
+        const k = (f + (far ? 1 : 0) + (front ? 0 : 3)) % 6
+        const x = front ? 23 : -51
+        const dx = footX[k]
+        limb(x, 178 + bounce, x + dx * .6 + (front ? -10 : 13), 206 + bounce,
+          x + dx, ground + footY[k], -.012 * dx, false, far)
+      }
+      stride(true, true); stride(false, true)
+      at(-19, 167 + bounce, -.08 * up, () => {
+        oval(-36, 6, 35, 32, grad(-22, 33, light, main, shade), ink, 4)
+        path('M-47 -24 Q-18 -42 42 -32 Q64 -30 63 -1 Q68 38 13 40 Q-31 40 -49 31 Q-41 1 -47 -24Z',
+          jacketFill(-38, 49), ink, 4)
+        line('M-37 -27 Q-25 1 -35 33 M16 -30 Q26 0 17 37 M-43 13 Q3 22 39 16', seam, 2.8)
+        line('M-44 -22 Q-36 5 -45 28', trim, 6)
+        line('M-21 -21 Q-11 -25 4 -25', trim, 4)
+        star(-10, 0, .94, blue ? '#ffcf61' : '#fff4b4')
+      })
+      stride(false, false); stride(true, false)
+      at(37, 118 + bounce, .10 + .08 * sw, head, .70, .77)
+      for (const [x, y, dx] of [[-109, 214, 15], [-115, 203, 27], [-119, 226, 22]]) {
+        line('M' + x + ' ' + y + ' h' + (dx + sw * 6), blue ? '#749acb' : '#f2b447', 4)
+      }
+      return
+    }
+
+    if (sleep) {
+      // Chin on paws, curled up, chest breathing behind the head.
+      at(56, 193 - up * 2, .58 + .04 * sw, tail, .74)
+      oval(35, 186 - 2 * up, 68, 42 + up * 2, jacketFill(136, 236), ink, 4)
+      line('M45 147 Q67 178 58 208 M67 150 Q85 174 78 197', seam, 3.8)
+      line('M73 158 Q95 177 87 193', trim, 5)
+      at(48, 217, .06, () => paw(false), 1.1)
+      at(-17, 171 - 2 * up, -.18, head, .81)
+      at(-54, 226, -.07, paw)
+      at(1, 225, .11, paw)
+      at(30, 219, .65, tail, 1.03, .85)
+      for (const [x, y, size] of [[53, 103, 1], [76, 70, 1.46]]) {
+        at(x + sw * 3, y - up * 4, -.10, () => {
+          line('M-7 -8 H7 L-7 8 H8', '#4d3a44', 6)
+          line('M-7 -8 H7 L-7 8 H8', '#fff8dd', 2.8)
+        }, size)
+      }
+      return
+    }
+
+    const body = (sad ? 6 : 0) - lift + (wait ? -3 : 2) * up
+    const headY = 124 + body + (sad ? 10 + 4 * up : think ? -4 : 0) + (blue ? 4 : 0)
+    const feet = Math.min(225, 225 - lift)
+    const air = yay && lift > 2
+    const sit = !air && !hi && !think && !wait
+    at(42, 200 + body, -.15 + .38 * sw, tail, .92)
+    for (const s of both) {
+      const x = s * (air ? 37 : 44)
+      oval(x, 209 + body, 21, 20, grad(185, 226, main, shade), ink, 4)
+      at(x, feet - (air ? 0 : 5), s * .24, paw, .9)
+    }
+    coatFront(body)
+    const front = []
+    for (const s of both) {
+      const x = s * 26
+      const raise = hi && s === phase || think && s === -phase || air
+      if (raise) {
+        const tx = think ? s * (16 + sw * 4) : s * ((air ? 73 : 77) + 12 * wave)
+        const ty = think ? 175 - up * 4 : (air ? 166 + body : 159 + body + 6 * sw)
+        front.push(() => limb(x, 190 + body, s * 50, 206 + body, tx, ty, s * (.28 + wave), !think))
+      } else {
+        const tx = s * (sit ? 20 : 22)
+        limb(x, 191 + body, s * 29, 207 + body, tx, feet + (wait && s === 1 ? -4 - up * 4 : 0))
+      }
+    }
+    const scale = (blue ? .945 : 1) * (air ? .88 : 1)
+    at(think ? -phase * 6 : 0, headY, tilt, head, scale)
+    front.forEach(fn => fn())
+    if (yay || hi) {
+      star(-94, 89 + body + 5 * up, .9 + .18 * sw)
+      star(96, 116 + body - 5 * sw, 1.1 - .15 * up)
+      if (yay) star(-80, 64 + body, .56)
+    }
+    if (sad) at(78, 119 + body - sw * 7, .28, () => path(
+      'M0 -15 C-1 -10 -11 -2 -11 6 C-11 19 11 18 11 6 Q11 -1 0 -15Z',
+      grad(-10, 15, '#ecfdff', '#75c9fe'), '#3e5975', 3))
+  }
+
+  if (variant === 'duo') {
+    // In the photograph the yellow coat sits behind the smaller blue coat.
+    // Stagger the gestures so their blinks and landings do not synchronize.
+    const side = row === 2 ? 89 : row === 6 ? 88 : 79
+    const scale = row === 2 || row === 6 ? .74 : .85
+    const dy = 240 * (.89 - scale)
+    at(192 + side, 5 + dy, 0, () => dog(false, frame, true), scale)
+    at(192 - side, 29 + dy, 0, () => dog(true, (frame + 5) % 6, true), scale)
+  } else {
+    at(128, 12, 0, () => dog(variant === 'blue', frame, false), .95)
+  }
+}

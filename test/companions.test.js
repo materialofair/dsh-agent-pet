@@ -26,7 +26,7 @@ async function fixture(t) {
     }, { dataDir, ...options })
     const call = (path = '', body) => {
       const route = '/api/agent-pet' + path
-      return routes.get(route)(new Request('http://localhost' + route, body === undefined ? {} : {
+      return routes.get(route.split('?')[0])(new Request('http://localhost' + route, body === undefined ? {} : {
         method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' },
       }))
     }
@@ -41,7 +41,7 @@ async function fixture(t) {
 test('all three transparent animation sheets agree with the public metadata and eight poses', async t => {
   const open = await fixture(t)
   const ui = open()
-  assert.equal((await ui.status()).pet.id, 'duo')
+  assert.equal((await ui.status()).pet.id, 'auto')
   for (const dog of yorkies) {
     const { pet } = await ui.select(dog.id)
     assert.ok(!('avatarPath' in pet))
@@ -100,4 +100,23 @@ test('a configured pet is honored and imports survive switching back and forth',
   assert.equal((await ui.call('/reset', {})).status, 200)
   assert.equal((await ui.status()).pet.name, 'Momo')
   assert.equal((await ui.call('/select', { key: 'saved' })).status, 400)
+})
+
+test('auto keeps its selection while loading each solo actor independently', async t => {
+  const open = await fixture(t)
+  const ui = open()
+  for (const key of ['blue', 'yellow']) {
+    const response = await ui.call('/avatar?dog=' + key + '&v=1')
+    const sheet = yorkies.find(item => item.id === key)
+    assert.equal(response.status, 200)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(sheet.avatarPath))
+  }
+  for (const key of ['duo', 'saved', '../index.js', 'constructor', '']) {
+    assert.equal((await ui.call('/avatar?dog=' + key)).status, 400)
+  }
+  assert.equal((await ui.status()).pet.id, 'auto')
+  await ui.select('duo')
+  assert.equal((await open().status()).pet.id, 'duo')
+  await ui.select('auto')
+  assert.equal((await open().status()).pet.id, 'auto')
 })

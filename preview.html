@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>双犬同框 · DSH Agent Pet</title>
+<title>自动出场 · DSH Agent Pet</title>
 <style>
 *{box-sizing:border-box}
 :root{--cream:#fffdf6;--ink:#472f28;--paper:#f8f3e8;--line:#e7ddce;--muted:#84685a;--selected:#ffedbb;--accent:#9f5b2d}
@@ -17,7 +17,7 @@ button{background:transparent;border:1px solid transparent;border-radius:13px;pa
 button:focus-visible,a:focus-visible{outline:3px solid #4685db}
 button:hover,a:hover{background:var(--selected)}
 button[aria-pressed=true]{background:var(--selected);border-color:#dd9c46}
-nav{gap:2px;padding:4px;border:1px solid var(--line);border-radius:17px;background:var(--cream)}
+nav{justify-content:center;gap:2px;padding:4px;border:1px solid var(--line);border-radius:17px;background:var(--cream)}
 nav button{font-size:14px;font-weight:600}
 section{border-radius:28px;background:var(--cream);border:1px solid var(--line);box-shadow:0 16px 46px #92592c0c;overflow:hidden}
 #stage{align-items:center;display:flex;flex-direction:column;padding:24px 0 14px;background:radial-gradient(#be8e4519 1.2px,transparent 1.2px) 0 0 / 23px 23px,linear-gradient(156deg,#fff6dd,#ffebdb);position:relative}
@@ -31,7 +31,7 @@ section{border-radius:28px;background:var(--cream);border:1px solid var(--line);
 #states canvas{width:100%;max-width:82px;height:auto}
 footer{color:var(--muted);font-size:13px;margin-top:14px}
 a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
-@media(max-width:750px){#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
+@media(max-width:750px){#states{grid-template-columns:repeat(4,1fr)}header{justify-content:center;gap:10px}nav button{font-size:13px;padding:8px 9px}header>div{display:flex;align-items:center;gap:12px}#states canvas{max-width:72px}#states button{padding-block:5px}h1{font-size:18px}footer{justify-content:center;gap:2px}}
 @media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
 </style>
 <main>
@@ -45,6 +45,12 @@ a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
 <footer><span>点一下小狗，它会抬爪问好。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
 </main>
 <script>
+// Only the playback helpers are used offline. No DSH service or network is needed.
+window.__ModuleLoader__ = { load(spec) { window.showTools = spec.factory(() => ({})).playtime } }
+</script>
+<script src="lib/client.js"></script>
+<script>
+delete window.__ModuleLoader__
 const $ = s => document.querySelector(s)
 const names = ['双犬同框','黄衣','蓝衣']
 const keys = ['duo','yellow','blue']
@@ -54,6 +60,25 @@ const ms = [295,190,95,225,125,218,430,155]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const images = keys.map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
 let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
+let auto = true, playing = !reduced, elapsed = reduced ? 5000 : 180, last = 0, follow = false
+const sample = showTools.createShow(Math.random, true)
+const autoButton = document.createElement('button')
+autoButton.textContent = '自动出场'
+autoButton.onclick = () => { auto=true; playing=true; follow=false; dog=0; last=0; update() }
+$('nav').appendChild(autoButton)
+function renderShow(){
+ clearTimeout(timer)
+ const now=performance.now()
+ if(last && playing && !document.hidden)elapsed+=Math.min(now-last,150)
+ last=now
+ const scene=sample(elapsed)
+ const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now) : scene
+ showTools.drawShow($('#main'),{blue:images[2],yellow:images[1]},view)
+ $('#main').dataset.scene=view.name
+ $('#bubble').textContent=follow?bubbles[pose]:view.label||'在这里陪你'
+ if((playing || (follow && !reduced)) && !document.hidden)timer=setTimeout(renderShow,view.delay)
+}
+document.addEventListener('visibilitychange',()=>{if(auto){last=0;update()}})
 function draw(canvas, row, col) {
  const ctx=canvas.getContext('2d'), img=images[dog], w=dog ? 256 : 384
  ctx.clearRect(0,0,canvas.width,canvas.height)
@@ -75,19 +100,29 @@ function update(){
  frame=0
  $('#bubble').textContent=bubbles[pose]
  $('a').href=images[dog].src
- $('#play').textContent=cycle?'停止轮播':'轮播全部'
- $('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===dog))
+ $('#play').textContent=auto?(playing?'暂停玩耍':'继续玩耍'):cycle?'停止轮播':'轮播全部'
+ autoButton.setAttribute('aria-pressed',auto)
+ $('a').textContent=auto?'保存同框精灵表 PNG ↓':'保存精灵表 PNG ↓'
+ $('nav').querySelectorAll('button:not(:first-child)').forEach((b,i)=>b.setAttribute('aria-pressed',!auto && i===dog))
  $('#states').querySelectorAll('button').forEach((b,i)=>{
-   b.setAttribute('aria-pressed',i===pose)
+   b.setAttribute('aria-pressed',(!auto||follow)&&i===pose)
    if(images[dog].naturalWidth)draw(b.querySelector('canvas'),i,i===4?3:0)
  })
- tick()
+ clearTimeout(timer)
+ const main=$('#main')
+ if(auto) {
+   main.width=900;main.height=444;main.style.width='min(560px,90vw)'
+   if(images.every(img=>img.naturalWidth))renderShow()
+ } else {
+   main.width=768;main.height=512;main.style.width=''
+   tick()
+ }
 }
-function choose(index){pose=index;cycle=false;update()}
+function choose(index){pose=index;cycle=false;playing=false;follow=true;update()}
 for (const [i,name] of names.entries()){
  const button=document.createElement('button');button.textContent=name
- button.onclick=()=>{dog=i;update()}
- images[i].onload=()=>{if(i===dog)update()}
+ button.onclick=()=>{auto=false;dog=i;cycle=!reduced;pose=0;update()}
+ images[i].onload=()=>{if(i===dog||auto)update()}
  images[i].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
  $('nav').appendChild(button)
 }
@@ -97,7 +132,7 @@ for (const [i,label] of labels.entries()){
  b.onclick=()=>choose(i)
  $('#states').appendChild(b)
 }
-$('#play').onclick=()=>{cycle=!cycle;update()}
+$('#play').onclick=()=>{if(auto){playing=!playing;follow=false;last=0}else cycle=!cycle;update()}
 $('#main').onclick=()=>choose(7)
 $('#main').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(7)}}
 update()

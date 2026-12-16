@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.2
+
+- Make alternating solo and joint visits the default, with independent motion, greetings and two ball games.
+- Pause the game for agent events, user interactions and naps. Preserve manual choices.
+- Reuse the live renderer in the offline preview.
+
 ## 0.5.0-yorkies.1
 
 - Add a local duo, two solo sheets, a persistent picker and an offline preview.

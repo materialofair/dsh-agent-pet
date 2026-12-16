@@ -4,6 +4,8 @@
 
 [English](README.en.md) · [本地预览](preview.html) · [MIT](LICENSE)
 
+**[观看 40 秒动作与玩法演示](media/dsh-yorkies-demo.mp4)** · [下载 MP4](https://github.com/materialofair/dsh-agent-pet/raw/refs/heads/main/media/dsh-yorkies-demo.mp4)
+
 ![自动出场](assets/yorkies-play.png)
 
 ## 升级与玩法

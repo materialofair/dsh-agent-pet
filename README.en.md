@@ -4,6 +4,8 @@
 
 Two small dogs in quilted vests accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair greet one another, pass a ball and chase it before one leaves. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The pets have descriptive outfit labels in the picker and no name badges.
 
+**[Watch the 40-second animation and playtime demo](media/dsh-yorkies-demo.mp4)** · [Download MP4](https://github.com/materialofair/dsh-agent-pet/raw/refs/heads/main/media/dsh-yorkies-demo.mp4)
+
 ![Playtime](assets/yorkies-play.png)
 
 ## Install

@@ -1,10 +1,16 @@
-# DSH Agent Pet · Two Yorkies
+# DSH Agent Pet · Two Yorkies and a chibi friend
 
 [中文](README.md) · [Local preview](preview.html) · [MIT](LICENSE)
 
-布丁 (Buding) in blue and 月饼 (Yuebing) in yellow accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair play two ball games and pick from 16 scenes, including nose kisses, high fives, tug-of-war, a rubber duck tussle, a dust cloud, bubble popping, milk, a shared quilt and a poop gag where only 月饼 takes a bite. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The video uses blue and gold paw prints beside their names.
+[Watch the 24-second preview](media/chibi-playtime.mp4)
 
-**[Two-minute full demo](media/dsh-agent-pet-demo.mp4)** · [Fireworks and holiday scenes](media/dsh-festive.mp4) · [Nine more interactions](media/dsh-playmates.mp4) · [Solo visits, ball games and agent states](media/dsh-yorkies-demo.mp4)
+A chibi girl joins the dogs for high fives, a game of catch, a light stick dance and a cuddle. Open the palette in automatic mode to try the first four actions. Click the girl during a scene to get a wink and a heart. Agent activity pauses play. The character is drawn in Canvas without source photos or online services.
+
+![High fives with the dogs](assets/chibi-playtime.jpg)
+
+布丁 (Buding) in blue and 月饼 (Yuebing) in yellow accompany the agent in DeepSeek Harness Web. The default automatic mode alternates solo visits and staggered joint entrances. The pair play two ball games and pick from 20 scenes, including nose kisses, high fives, tug-of-war, a rubber duck tussle, a dust cloud, bubble popping, milk, a shared quilt and a poop gag where only 月饼 takes a bite. Work pauses play. An idle nap lasts 16 seconds in automatic mode. You can also pin the pair or either dog in the studio. The illustrated animation sheets work locally without an image API key. The original two-minute video uses blue and gold paw prints beside their names.
+
+**[Original two-minute dog demo](media/dsh-agent-pet-demo.mp4)** · [Fireworks and holiday scenes](media/dsh-festive.mp4) · [Nine more interactions](media/dsh-playmates.mp4) · [Solo visits, ball games and agent states](media/dsh-yorkies-demo.mp4)
 
 ![Playtime](assets/yorkies-play.png)
 
@@ -23,10 +29,10 @@ For an upgrade of a linked local installation, stop DSH Web, replace the plugin 
 
 Use the studio in automatic mode to preview a scene. When the agent is idle, 在桌宠上播放一次 plays it once on the overlay and then resumes the visit. The plugin is silent. Music and effects are exclusive to the demonstration video.
 
-Select 圣诞礼物 to open a shared present, grow a Christmas tree and light its star. The Christmas scene is available year-round. The first joint visit features fireworks. Other scenes include a rainbow shooting star, a butterfly, falling petals, snow, shrinking spells and a confetti party. Click an idle dog to wave and trigger a short burst in automatic mode. After one minute of idle time the dogs fall asleep. Thinking, tool execution, pending interaction, completion and error take priority. Drag to move. Hide with the × button and restore with the paw button.
+Select 圣诞礼物 to open a shared present, grow a Christmas tree and light its star. The Christmas scene is available year-round. The first joint visit starts with high fives, then a ball game and fireworks. Other scenes include a rainbow shooting star, a butterfly, falling petals, snow, shrinking spells and a confetti party. Click an idle dog to wave and trigger a short burst in automatic mode. After one minute of idle time the dogs fall asleep. Thinking, tool execution, pending interaction, completion and error take priority. Drag to move. Hide with the × button and restore with the paw button.
 
 ## Assets and development
 
-Open preview.html from the extracted folder to watch a short playtime demo or loop any of the 16 interactions or eight agent poses. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. Keep both parts.png and motion.png with the plugin. Automatic mode uses motion.png for 24-frame trots, head tilts and waves. Each cycle fills two rows of 12 cells at 224 × 224 pixels. The upper half holds 布丁 and the lower half holds 月饼. The three importable sheets use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
+Open preview.html from the extracted folder to watch a short playtime demo or loop any of the 20 interactions or eight agent poses. The two independent tracks require this plugin. A PNG import alone displays a fixed character choice. Keep both parts.png and motion.png with the plugin. Automatic mode uses motion.png for 24-frame trots, head tilts and waves. Each cycle fills two rows of 12 cells at 224 × 224 pixels. The upper half holds 布丁 and the lower half holds 月饼. The three importable sheets use six columns and eight rows, with a 384 × 256 cell for the duo and 256 × 256 for each solo. The renderer in tools uses Playwright and Chromium only when rebuilding artwork. Run `npm test` and `npm run check` for verification.
 
 Based on [materialofair/dsh-agent-pet](https://github.com/materialofair/dsh-agent-pet) at ebafb85, forked from [Noah-wang/dsh-agent-pet](https://github.com/Noah-wang/dsh-agent-pet). The package excludes source photos, videos and credentials. Online generation is optional and sends the submitted description to your configured provider.

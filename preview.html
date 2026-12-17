@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>自动出场 · DSH Agent Pet</title>
+<title>和布丁、月饼一起玩</title>
 <style>
 *{box-sizing:border-box}
 :root{--cream:#fffdf6;--ink:#472f28;--paper:#f8f3e8;--line:#e7ddce;--muted:#84685a;--selected:#ffedbb;--accent:#9f5b2d}
@@ -29,7 +29,10 @@ section{border-radius:28px;background:var(--cream);border:1px solid var(--line);
 #games,#states{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:5px 15px 20px}
 #games{grid-template-columns:repeat(8,1fr);padding:4px 15px 16px;border-bottom:1px solid var(--line)}
 #games button{padding:9px 2px;border-color:var(--line);font-weight:600;font-size:13px}
+#games button[data-guest]{grid-column:span 2;color:#9a3958;background:#fff1f4;border-color:#f1c4ce}
+#games button[data-guest]:hover,#games button[data-guest][aria-pressed=true]{color:#752441;background:#ffd9e6;border-color:#e382a4}
 #games button[aria-pressed=true]{border-color:#dd9c46}
+#stage[data-night]{background:radial-gradient(#ffe7d450 1px,transparent 1.5px) 0 0/32px 32px,linear-gradient(#342657,#965a94)}
 h2{font-size:15px;margin:13px 22px 5px}
 #states button{display:flex;align-items:center;flex-direction:column;gap:5px;font-size:13px;padding:8px 1px}
 #states canvas{width:100%;max-width:82px;height:auto}
@@ -39,16 +42,16 @@ a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
 @media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
 </style>
 <main>
-<header><div><small>DSH AGENT PET</small><h1>布丁和月饼</h1></div><nav aria-label="选择形象"></nav></header>
+<header><div><h1>和布丁、月饼一起玩</h1></div><nav aria-label="选择形象"></nav></header>
 <section>
 <div id="stage"><span id="bubble">在这里陪你</span>
 <canvas width="768" height="512" id="main" role="button" aria-label="打招呼" tabindex="0"></canvas></div>
-<div id="tools"><strong>双犬互动</strong><button id="play">循环演示</button></div>
+<div id="tools"><strong>玩耍互动</strong><button id="play">循环演示</button></div>
 <div id="games" role="group" aria-label="选择互动"></div>
 <h2>日常动作</h2>
 <div id="states" role="group" aria-label="选择动作"></div>
 </section>
-<footer><span>自动出场时，点小狗看小烟花。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
+<footer><span>点女生眨眼送爱心，点小狗打招呼。</span><a href="pets/yorkies/duo.png" download>保存精灵表 PNG ↓</a></footer>
 </main>
 <script>
 // Only the playback helpers are used offline. No DSH service or network is needed.
@@ -69,6 +72,7 @@ let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
 let auto = true, playing = !reduced, elapsed = reduced ? 5000 : 180, last = 0, follow = false
 let selected = null, gameTime = 0, poseStart = 0
 const sample = showTools.createShow(Math.random, true)
+let winkAt = -Infinity
 const autoButton = document.createElement('button')
 autoButton.textContent = '自动出场'
 autoButton.onclick = () => { selected=null;auto=true; playing=true; follow=false; dog=0; last=0; update() }
@@ -84,7 +88,9 @@ function renderShow(){
  last=now
  const scene=selected?showTools.interaction(selected,gameTime%showTools.games[selected].ms):sample(elapsed)
  const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now - poseStart) : scene
- showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3],motion:images[4].naturalWidth?images[4]:null},view)
+ $('#stage').toggleAttribute('data-night',view.name==='encore')
+ $('#main').dataset.guest=String(view.guest?.alpha>.6)
+ showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3],motion:images[4].naturalWidth?images[4]:null},showTools.wink(view, now-winkAt))
  $('#main').dataset.scene=view.name
  $('#bubble').textContent=follow?bubbles[pose]:view.label||'在这里陪你'
  if((playing || (follow && !reduced)) && !document.hidden)timer=setTimeout(renderShow,view.delay)
@@ -126,6 +132,8 @@ function update(){
    main.width=900;main.height=444;main.style.width='min(560px,90vw)'
    if(images.slice(0,4).every(img=>img.naturalWidth))renderShow()
  } else {
+   $('#stage').removeAttribute('data-night')
+   main.dataset.guest='false'
    main.width=768;main.height=512;main.style.width=''
    tick()
  }
@@ -137,6 +145,7 @@ for (const [key,game] of Object.entries(showTools.games)){
  const button=document.createElement('button')
  button.textContent=game.title
  button.dataset.game=key
+ if(game.guest)button.dataset.guest=''
  button.onclick=()=>{selected=key;gameTime=0;auto=true;dog=0;follow=false;playing=true;last=0;update()}
  $('#games').appendChild(button)
 }
@@ -154,7 +163,15 @@ for (const [i,label] of labels.entries()){
  $('#states').appendChild(b)
 }
 $('#play').onclick=()=>{if(auto){playing=!playing;follow=false;last=0}else cycle=!cycle;update()}
-$('#main').onclick=()=>choose(7)
+$('#main').onclick=event=>{
+ const canvas=event.currentTarget
+ const rect=canvas.getBoundingClientRect()
+ const width=Math.min(rect.width,rect.height*300/148)
+ if(playing&&canvas.dataset.guest==='true'&&Math.abs(event.clientX-rect.left-rect.width/2)<width*.13){
+   winkAt=performance.now()
+   renderShow()
+ }else choose(7)
+}
 $('#main').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(7)}}
 update()
 </script>

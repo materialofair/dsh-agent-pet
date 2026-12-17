@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.6
+
+- Add a chibi guest with articulated arms, a moving gaze and two heart-shaped light sticks.
+- Play high fives, catch, a concert dance and a cuddle from the studio or offline preview. Tap the guest to wink. Keep dog greetings and agent interruptions.
+- Add a 24-second demo with music and centered captions.
+
 ## 0.5.0-yorkies.5
 
 - Use 月饼 for the dog in yellow and 布丁 for the dog in blue in the studio, preview and demos. Existing saved selections keep their identifiers.

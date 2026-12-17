@@ -77,7 +77,7 @@ test('each playlist visits every new game before reshuffling, with no gag in the
       if (round === 0) assert.notEqual(name, 'poop')
       last = name
     }
-    assert.equal(order[0], 'fireworks')
+    assert.deepEqual(order.slice(0, 2), ['highFive', 'fireworks'])
     assert.ok(order.length >= 2 * keys.length)
     for (let i = 0; i < 2; i++) {
       assert.deepEqual(order.slice(i * keys.length, (i + 1) * keys.length).sort(), keys.sort())
@@ -210,4 +210,50 @@ test('trot, approval and greeting read all 24 frames per dog with a six-frame fa
       }
     }
   }
+})
+
+test('the guest joins only the four new scenes and yields to agent states', () => {
+  const keys = ['highFive', 'rally', 'encore', 'snuggle']
+  assert.deepEqual(Object.keys(games).filter(key => games[key].guest), keys)
+  for (const [name, { ms }] of Object.entries(games)) {
+    const scene = interaction(name, ms / 2)
+    assert.equal(Boolean(scene.guest), keys.includes(name))
+    if (!scene.guest) continue
+    assert.equal(interaction(name, 0).guest.alpha, 0)
+    assert.equal(interaction(name, ms).guest.alpha, 0)
+    assert.equal(scene.guest.alpha, 1)
+    for (const pose of ['greeting', 'thinking', 'waiting_approval', 'resting', 'running_tool']) {
+      const focus = focusScene(scene, pose, 130)
+      assert.equal(focus.guest, undefined)
+      assert.equal(focus.actors.length, 2)
+    }
+    const wink = playtime.wink(scene, 120)
+    assert.ok(wink.guest.wink)
+    assert.equal(wink.effects.at(-1).kind, 'heart')
+    assert.equal(playtime.wink(scene, 850), scene)
+    assert.deepEqual(scene, interaction(name, ms / 2))
+  }
+})
+
+test('a high five lands on the palm and the thrown ball bounces off the raised paw', () => {
+  function tip(dog) {
+    assert.equal(dog.paws[1], 1)
+    return { x: dog.x + dog.dir * dog.reach * dog.scale, y: 135 - dog.lift - 46 * dog.scale }
+  }
+  for (const [at, who] of [[.222, [0]], [.481, [1]], [.746, [0, 1]]]) {
+    const scene = interaction('highFive', at * games.highFive.ms)
+    for (const i of who) {
+      const hand = scene.guest.hands[i], paw = tip(scene.actors[i])
+      assert.equal(hand.kind, 'palm')
+      assert.ok(Math.hypot(paw.x - hand.x, paw.y - hand.y) < 11)
+    }
+  }
+  for (const [i, t] of [.26, .675].entries()) {
+    const scene = interaction('rally', t * games.rally.ms)
+    const paw = tip(scene.actors[i]), ball = scene.guest.ball
+    assert.ok(Math.abs(ball.x - paw.x) < .01)
+    assert.ok(paw.y > ball.y && paw.y - ball.y < 14)
+  }
+  assert.ok(interaction('encore', 1700).guest.hands.every(h => h.kind === 'light'))
+  assert.ok(interaction('snuggle', 3100).actors.every(d => Math.abs(d.x - 150) < 60 && d.face === 1))
 })

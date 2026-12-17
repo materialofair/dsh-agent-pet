@@ -39,7 +39,7 @@ a{color:var(--accent);font-weight:600;padding:7px 10px;border-radius:10px}
 @media(prefers-color-scheme:dark){:root{--cream:#282327;--paper:#201c20;--ink:#fff3d9;--muted:#d0bcae;--line:#4c4141;--selected:#65432b;--accent:#fdd089}#stage{background:radial-gradient(#ffedb910 1.2px,transparent 1.2px) 0 0/23px 23px,#383035}}
 </style>
 <main>
-<header><div><small>DSH AGENT PET</small><h1>小狗动作预览</h1></div><nav aria-label="选择形象"></nav></header>
+<header><div><small>DSH AGENT PET</small><h1>布丁和月饼</h1></div><nav aria-label="选择形象"></nav></header>
 <section>
 <div id="stage"><span id="bubble">在这里陪你</span>
 <canvas width="768" height="512" id="main" role="button" aria-label="打招呼" tabindex="0"></canvas></div>
@@ -58,13 +58,13 @@ window.__ModuleLoader__ = { load(spec) { window.showTools = spec.factory(() => (
 <script>
 delete window.__ModuleLoader__
 const $ = s => document.querySelector(s)
-const names = ['双犬同框','黄衣','蓝衣']
+const names = ['双犬同框','月饼','布丁']
 const keys = ['duo','yellow','blue']
 const labels = ['待机','思考','跑腿','等确认','完成','出错','打盹','问好']
 const bubbles = ['在这里陪你','让我想想…','跑腿去啦','等你确认一下','做好啦！','遇到一点问题','眯一会儿…','嗨！']
-const ms = [295,190,95,225,125,218,430,155]
+const ms = [295,190,86,330,125,218,430,180]
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-const images = [...keys,'parts'].map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
+const images = [...keys,'parts','motion'].map(k => {const img = new Image(); img.src = 'pets/yorkies/'+k+'.png';return img})
 let dog = 0, pose = 0, cycle = !reduced, frame = 0, timer
 let auto = true, playing = !reduced, elapsed = reduced ? 5000 : 180, last = 0, follow = false
 let selected = null, gameTime = 0, poseStart = 0
@@ -84,7 +84,7 @@ function renderShow(){
  last=now
  const scene=selected?showTools.interaction(selected,gameTime%showTools.games[selected].ms):sample(elapsed)
  const view=follow ? showTools.focusScene(scene, ['idle','thinking','running_tool','waiting_approval','done','error','resting','greeting'][pose], reduced ? 0 : now - poseStart) : scene
- showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3]},view)
+ showTools.drawShow($('#main'),{blue:images[2],yellow:images[1],parts:images[3],motion:images[4].naturalWidth?images[4]:null},view)
  $('#main').dataset.scene=view.name
  $('#bubble').textContent=follow?bubbles[pose]:view.label||'在这里陪你'
  if((playing || (follow && !reduced)) && !document.hidden)timer=setTimeout(renderShow,view.delay)
@@ -124,14 +124,14 @@ function update(){
  const main=$('#main')
  if(auto) {
    main.width=900;main.height=444;main.style.width='min(560px,90vw)'
-   if(images.every(img=>img.naturalWidth))renderShow()
+   if(images.slice(0,4).every(img=>img.naturalWidth))renderShow()
  } else {
    main.width=768;main.height=512;main.style.width=''
    tick()
  }
 }
 function choose(index){poseStart=performance.now();selected=null;pose=index;cycle=false;playing=false;follow=true;update()}
-images[3].onload=()=>{if(auto)update()}
+images[4].onload=images[3].onload=()=>{if(auto)update()}
 images[3].onerror=()=>{$('#bubble').textContent='请先完整解压插件目录'}
 for (const [key,game] of Object.entries(showTools.games)){
  const button=document.createElement('button')

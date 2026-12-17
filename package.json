@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-pet",
-  "version": "0.5.0-yorkies.4",
+  "version": "0.5.0-yorkies.5",
   "description": "Eight looping animations, one per agent state — a DeepSeek Harness Web UI pet whose frame-by-frame sprite sheet you can generate from one sentence.",
   "keywords": [
     "deepseek-harness",

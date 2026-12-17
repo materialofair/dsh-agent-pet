@@ -59,14 +59,23 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
     const seam = blue ? '#192c55' : '#c4771d'
     const jacketFill = (y1, y2) => grad(y1, y2, trim, jacket, jacket, seam)
     const lift = yay ? [0, -5, 13, 28, 22, 3][f] : 0
-    const focus = part === 5 ? 4 : run ? 6 : think ? phase * 4 : pair && !run ? -phase * 2.4 : 0
-    const look = think ? -3 : wait ? -1.6 : sad ? 2 : 0
-    const tilt = phase * (think ? -.17 - .075 * sw : wait ? .29 * up : sleep ? -.17 : sad ? -.09 :
-      hi ? .10 + .06 * up : yay ? -.07 * sw : .035 * sw - .03)
-    const blink = part === 4 || part === 6 || sleep || (row === 0 && f === (blue ? 1 : 4)) || (wait && f === 2)
-    const smiling = part === 1 || (yay && f >= 2 && f <= 4) || (hi && f === 3)
-    const flap = (sad ? .34 : sleep ? .32 : run ? .39 : 0) + (wait ? .11 : .065) * sw
-    const wave = hi ? .4 * sw : 0
+    const u = f / 6
+    const ease = z => { const v = Math.max(0, Math.min(1, z)); return v * v * (3 - 2 * v) }
+    const hold = (a, b, c, d) => ease((u - a) / (b - a)) - ease((u - c) / (d - c))
+    // Look up first, then tilt once around the base of the neck and settle.
+    const listen = wait ? (blue ? hold(.04, .34, .59, .94) : hold(.17, .49, .70, .99)) : 0
+    const glance = wait ? (blue ? hold(.0, .15, .60, .91) : hold(.08, .25, .74, .95)) : 0
+    const hello = hi ? hold(.0, .23, .74, 1) : 0
+    const focus = part === 5 ? 4 : run ? 4 : think ? phase * 4 : wait ? -phase * 5 * glance : pair ? -phase * 2.4 : 0
+    const look = think ? -3 : wait ? -4 * glance : 0
+    const tilt = phase * (think ? -.13 - .05 * sw : wait ? -.195 * listen : sleep ? -.17 : sad ? -.09 :
+      hi ? -.095 * hello : yay ? -.07 * sw : .035 * sw - .03)
+    const blink = part === 4 || part === 6 || sleep || (row === 0 && f === (blue ? 1 : 4)) ||
+      (wait && Math.abs(u - (blue ? .81 : .12)) < .035)
+    const smiling = part === 1 || (yay && f >= 2 && f <= 4) || (hi && u > .38 && u < .57)
+    const flap = (sad ? .34 : sleep ? .32 : run ? .22 + .11 * Math.sin(t * 2 - .4) : 0) +
+      (wait ? -.07 * glance + .03 * sw : .055 * sw)
+    const wave = hi ? hello * Math.sin(t * 2 - .3) : 0
 
     // Two pet-specific silhouettes. The dark vest has longer, wind-swept ear tips.
     function ear(sign) {
@@ -147,7 +156,7 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
         path('M9 19 Q19 19 28 28 L20 26 Q30 35 41 34 Q24 39 14 31 L20 39 L5 34Z', blue ? '#ffd697' : cream)
         path('M17 40 Q31 42 47 37 Q38 45 22 45Z', silk)
       }, s, 1)
-      const tongue = part === undefined ? (blue || hi || yay || (wait && f === 4)) && !sleep && !sad && !think : part === 1 || (part === 0 && blue)
+      const tongue = part === undefined ? (blue || hi || yay) && !sleep && !sad && !think : part === 1 || (part === 0 && blue)
       if (tongue) {
         at(0, 39, -.06, () => {
           path('M-11 0 Q-1 4 11 0 L10 6 C10 18 -9 19 -10 6Z',
@@ -201,24 +210,18 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
       path('M23 -26 Q26 -37 43 -48 L40 -39 L49 -43 Q49 -28 34 -23 L38 -29Z', silk)
       path('M7 4 Q30 -2 40 -16 L32 -11 Q40 -12 52 -23 Q45 -11 30 -9 L32 -7Z', light)
     }
-    // Shoulder/elbow/toe positions vary separately, so a planted foot stays still.
-    function limb(x, y, ex, ey, tx, ty, angle = 0, pads = false, back = false) {
-      const d = 'M' + x + ' ' + y + ' Q' + ex + ' ' + ey + ' ' + tx + ' ' + ty
-      line(d, ink, 29)
-      line(d, grad(y, ty + 2, shade, back ? main : light), 22)
-      // Jacket sleeves end a paw's width before the toes, even mid-stride.
-      const q = run ? .76 : .67
-      const bx = x + q * (ex - x), by = y + q * (ey - y)
-      const ax = bx + q * (ex + q * (tx - ex) - bx)
-      const ay = by + q * (ey + q * (ty - ey) - by)
-      const sleeve = 'M' + x + ' ' + y + ' Q' + bx + ' ' + by + ' ' + ax + ' ' + ay
-      line(sleeve, ink, 35)
-      line(sleeve, back ? seam : jacket, 28)
-      at(ax, ay, Math.atan2(ty - ay, tx - ax), () => {
-        line('M0 -13 L0 13', seam, 8)
-        line('M0 -13 L0 13', trim, 4)
+    // The forelegs stay inside the padded coat. Draw a tapered sleeve and
+    // cuff in local coordinates so only the very end of each paw is visible.
+    function mitten(x, y, tx, ty, angle, pads, size = .93) {
+      const reach = Math.hypot(tx - x, ty - y)
+      const h = Math.max(4, reach - 10)
+      at(x, y, Math.atan2(x - tx, ty - y), () => {
+        const edge = 'M-18 2 C-19 -19 20 -19 18 2 L16 ' + h + ' q-16 6 -32 0Z'
+        path(edge, jacketFill(-9, h + 5), ink, 3.4)
+        line('M-15 ' + (h - 4) + ' q15 5 30 0', seam, 8)
+        line('M-15 ' + (h - 4) + ' q15 5 30 0', trim, 4.6)
       })
-      at(tx, ty, angle, () => paw(pads), back ? .88 : 1)
+      at(tx, ty, angle, () => paw(pads), size)
     }
 
     function coatFront(m) {
@@ -255,7 +258,13 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
       line('M10 27 l3 -5 M18 28 l3 -5 M25 28 l3 -5', '#ffcc9e', 2)
       path('M88 12 Q94 8 105 14 Q111 20 100 28 Q92 32 87 22Z', '#2e2025', cocoa, 2.6)
       oval(96, 16, 4.8, 2.2, '#a08576')
-      if (part === 6) {
+      if (run) {
+        path('M65 32 Q78 40 95 32 Q88 49 76 45 Q69 42 65 32Z', cocoa, ink, 2.4)
+        at(83, 39, -.08, () => {
+          path('M-8 0 Q0 -4 8 -1 L8 6 Q1 18 -7 7Z', blush, ink, 2.4)
+          line('M0 1 V6', '#c04a54', 1.5)
+        }, 1, 1 + .17 * up)
+      } else if (part === 6) {
         path('M79 34 Q90 38 99 35 C109 31 113 42 102 45 Q84 50 79 34Z', '#ff8794', '#712735', 2.6)
         line('M87 39 L100 39', '#ca4359', 1.8)
       } else if (part === 7) {
@@ -284,33 +293,39 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
     }
 
     if (run) {
-      // Little gallop. Reach, collect, push off, flight, land.
-      const bounce = [0, 5, -4, -11, -8, -3][f]
-      const ground = 220
-      at(-72, 169 + bounce, .04 + sw * .24, tail, -.73, .86)
-      const footX = [30, 13, -13, -29, -10, 18]
-      const footY = [3, 7, 7, -11, -25, -16]
-      function stride(front, far) {
-        const k = (f + (far ? 1 : 0) + (front ? 0 : 3)) % 6
-        const x = front ? 23 : -51
-        const dx = footX[k]
-        limb(x, 178 + bounce, x + dx * .6 + (front ? -10 : 13), 206 + bounce,
-          x + dx, ground + footY[k], -.012 * dx, false, far)
+      // A diagonal trot. Paw centres move backwards during support, then
+      // trace a short recovery arc. The hem masks the top of all four paws.
+      const bob = 4.5 * Math.cos(2 * t - .43)
+      const pitch = .037 * Math.sin(t + .25)
+      const contactY = 225
+      function toe(front, far) {
+        const q = (u + (front !== far ? 0 : .5)) % 1
+        const swing = Math.max(0, Math.sin(tau * (q - .5)))
+        const x = (front ? 24 : -49) + (far ? 7 : -4) + (front ? 20 : 18) * Math.cos(q * tau)
+        const y = contactY - (far ? 4 : 0) - swing * 14
+        at(x, y, -.22 * swing + .06 * Math.cos(tau * q), () => {
+          oval(0, -7, 16, 12, far ? seam : jacket, ink, 3)
+          at(0, 0, 0, () => paw(false), .84, .77)
+          if (far) oval(0, -1, 15, 11, '#74371944')
+        })
       }
-      stride(true, true); stride(false, true)
-      stride(false, false); stride(true, false)
-      at(-19, 167 + bounce, -.08 * up, () => {
-        oval(-36, 6, 35, 32, grad(-22, 33, light, main, shade), ink, 4)
-        path('M-47 -24 Q-18 -42 42 -32 Q64 -30 63 -1 Q68 38 13 40 Q-31 40 -49 31 Q-41 1 -47 -24Z',
-          jacketFill(-38, 49), ink, 4)
-        line('M-37 -27 Q-25 1 -35 33 M16 -30 Q26 0 17 37 M-43 13 Q3 22 39 16', seam, 2.8)
-        line('M-44 -22 Q-36 5 -45 28', trim, 6)
-        line('M-21 -21 Q-11 -25 4 -25', trim, 4)
-        star(-10, 0, .94, blue ? '#ffcf61' : '#fff4b4')
+      at(-67, 174 + bob, .22 + .23 * Math.sin(t - .8), tail, -.77, .86)
+      toe(true, true); toe(false, true)
+      toe(false, false); toe(true, false)
+      at(-16, 178 + bob, pitch, () => {
+        path('M-65 6 Q-68 -23 -49 -31 C-23 -44 15 -40 40 -46 Q67 -39 66 -8 Q71 33 46 39 Q8 45 -46 38 Q-66 36 -65 6Z',
+          jacketFill(-38, 46), ink, 4)
+        line('M-38 -34 Q-52 3 -36 39 M-3 -37 Q-11 1 -1 40 M30 -34 Q15 -12 30 39', seam, 2.7)
+        line('M-60 21 Q-8 37 55 24 M-56 -14 Q-44 -30 -19 -30', trim, 4)
+        star(-21, -1, 1, blue ? '#ffcf61' : '#fff4b4')
+        path('M27 21 Q15 -10 29 -18 Q52 -29 56 0 Q59 13 52 25 Q39 30 27 21Z',
+          jacketFill(-23, 32), seam, 2.6)
+        line('M26 19 Q40 25 53 20', trim, 5)
       })
-      at(37, 118 + bounce, .10 + .08 * sw, head, .70, .77)
-      for (const [x, y, dx] of [[-109, 214, 15], [-115, 203, 27], [-119, 226, 22]]) {
-        line('M' + x + ' ' + y + ' h' + (dx + sw * 6), blue ? '#749acb' : '#f2b447', 4)
+      // The face leads the stride. Ears and tail follow a fraction later.
+      at(32 + 2 * sw, 125 + .7 * bob, -.045 + .04 * Math.sin(2 * t - 1.2), profile, .81, .84)
+      for (const [x, y, dx] of [[-102, 211, 12], [-114, 199, 24], [-116, 225, 20]]) {
+        line('M' + x + ' ' + y + ' h' + (dx + sw * 5), blue ? '#749acb' : '#df9a2a', 3.4)
       }
       return
     }
@@ -335,33 +350,34 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
       return
     }
 
-    const body = (sad ? 6 : 0) - lift + (wait ? -3 : 2) * up
-    const headY = 124 + body + (sad ? 10 + 4 * up : think ? -4 : 0) + (blue ? 4 : 0)
+    const body = (sad ? 6 : 0) - lift + (wait ? -1.5 * glance : 2 * up)
+    const headY = 124 + body + (sad ? 10 + 4 * up : think ? -4 : 0) + (blue ? 4 : 0) - 3 * glance
     const feet = Math.min(225, 225 - lift)
     const air = yay && lift > 2
-    const sit = !air && !hi && !think && !wait
-    at(42, 200 + body, -.15 + .38 * sw, tail, .92)
+    at(42, 200 + body, -.15 + (wait ? .16 : .34) * sw, tail, .92)
     for (const s of both) {
-      const x = s * (air ? 37 : 44)
-      oval(x, 209 + body, 21, 20, jacketFill(185, 228), ink, 4)
-      at(x, feet - (air ? 0 : 5), s * .24, paw, .9)
+      const x = s * (air ? 34 : 42)
+      oval(x, 209 + body, 19, 18, jacketFill(185, 228), ink, 4)
+      at(x, feet - 3, s * .14, () => paw(false), .8)
     }
     coatFront(body)
     const front = []
     for (const s of both) {
-      const x = s * 26
-      const raise = hi && s === phase || think && s === -phase || air
-      if (raise) {
-        const tx = think ? s * (16 + sw * 4) : s * ((air ? 73 : 77) + 12 * wave)
-        const ty = think ? 175 - up * 4 : (air ? 166 + body : 159 + body + 6 * sw)
-        front.push(() => limb(x, 190 + body, s * 50, 206 + body, tx, ty, s * (.28 + wave), !think))
+      if (hi && s === phase) {
+        const x = s * (22 + 39 * hello + 7 * wave)
+        const y = feet - 57 * hello + 4 * wave
+        front.push(() => mitten(s * 31, 195 + body, x, y, s * (.14 + .28 * wave), hello > .54))
+      } else if (think && s === -phase) {
+        front.push(() => mitten(s * 30, 201 + body, s * (17 + 3 * sw), 181 - up * 3, s * .19, false))
+      } else if (air) {
+        front.push(() => mitten(s * 31, 193 + body, s * 56, 166 + body, s * .22, true))
       } else {
-        const tx = s * (sit ? 20 : 22)
-        limb(x, 191 + body, s * 29, 207 + body, tx, feet + (wait && s === 1 ? -4 - up * 4 : 0))
+        mitten(s * 23, 194 + body, s * 21, feet, s * .04, false, .88)
       }
     }
     const scale = (blue ? .945 : 1) * (air ? .88 : 1)
-    at(think ? -phase * 6 : 0, headY, tilt, head, scale)
+    const pivot = wait ? 46 * Math.sin(tilt) : think ? -phase * 5 : 0
+    at(pivot, headY, tilt, head, scale)
     front.forEach(fn => fn())
     if (yay || hi) {
       star(-94, 89 + body + 5 * up, .9 + .18 * sw)
@@ -382,7 +398,7 @@ export function drawYorkieFrame(ctx, variant, row, frame, part) {
     const scale = row === 2 || row === 6 ? .74 : .85
     const dy = 240 * (.89 - scale)
     at(192 + side, 5 + dy, 0, () => dog(false, frame, true), scale)
-    at(192 - side, 29 + dy, 0, () => dog(true, (frame + 5) % 6, true), scale)
+    at(192 - side, 29 + dy, 0, () => dog(true, row === 3 ? frame : (frame + 5) % 6, true), scale)
   } else {
     at(128, 12, 0, () => dog(variant === 'blue', frame, false), .95)
   }

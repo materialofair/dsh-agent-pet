@@ -71,6 +71,38 @@ try {
     return sheet.toDataURL().split(',')[1]
   })
   await writeFile(new URL('../pets/yorkies/parts.png', import.meta.url), Buffer.from(atlas, 'base64'))
+  // 24 samples per cycle for the default canvas. The standard 6x8 sheets
+  // above remain compatible with the original importer and with CSS poses.
+  const motion = await page.evaluate(() => {
+    const n = 224
+    const grid = document.createElement('canvas')
+    grid.width = grid.height = 12 * n
+    const target = grid.getContext('2d', { willReadFrequently: true })
+    target.imageSmoothingQuality = 'high'
+    const cell = document.createElement('canvas')
+    cell.width = cell.height = 512
+    const g = cell.getContext('2d')
+    g.scale(2, 2)
+    for (const [i, id] of ['blue', 'yellow'].entries()) {
+      for (const [j, row] of [2, 3, 7].entries()) {
+        for (let k = 0; k < 24; k++) {
+          const x = k % 12 * n, y = (i * 6 + j * 2 + Math.floor(k / 12)) * n
+          g.clearRect(0, 0, 256, 256)
+          drawYorkieFrame(g, id, row, k / 4)
+          target.drawImage(cell, x, y, n, n)
+          const rgba = target.getImageData(x, y, n, n).data
+          for (let b = 3; b < rgba.length; b += 4) {
+            if (!rgba[b]) continue
+            const u = (b >> 2) % n, v = Math.floor((b >> 2) / n)
+            if (Math.min(u, v, n - 1 - u, n - 1 - v) < 2)
+              throw Error('Clipped ' + id + '/' + row + '/' + k)
+          }
+        }
+      }
+    }
+    return grid.toDataURL().split(',')[1]
+  })
+  await writeFile(new URL('../pets/yorkies/motion.png', import.meta.url), Buffer.from(motion, 'base64'))
 } finally {
   await browser.close()
 }

@@ -187,3 +187,27 @@ test('dogs take turns casting spells and the star lands in the middle', () => {
   assert.equal(star.x, 150)
   assert.ok(actors.every(d => d.paws[1] === 1 && Math.abs(d.x + d.dir * d.reach - star.x) <= 14))
 })
+
+test('trot, approval and greeting read all 24 frames per dog with a six-frame fallback', () => {
+  const samples = []
+  const ctx = {
+    setTransform() {}, clearRect() {}, save() {}, translate() {}, scale() {},
+    beginPath() {}, ellipse() {}, fill() {}, restore() {},
+    drawImage(image, x, y, w, h) { samples.push([image, x, y, w, h]) },
+  }
+  const canvas = { width: 300, height: 148, getContext: () => ctx }
+  const motion = { width: 2688 }
+  const poses = [['running_tool', 86, 2], ['waiting_approval', 330, 3], ['greeting', 180, 7]]
+  for (const [i, id] of ['blue', 'yellow'].entries()) {
+    for (const [j, [pose, ms, row]] of poses.entries()) {
+      for (let k = 0; k <= 24; k++) {
+        const scene = { name: pose, actors: [{ id, pose, clock: k * ms / 4, lift: 0, x: 150 }] }
+        playtime.drawShow(canvas, { motion }, scene)
+        const y = 6 * i + 2 * j + Math.floor((k % 24) / 12)
+        assert.deepEqual(samples.pop(), [motion, k % 12 * 224, y * 224, 224, 224])
+        playtime.drawShow(canvas, { [id]: id }, scene)
+        assert.deepEqual(samples.pop(), [id, Math.floor(k / 4) % 6 * 256, row * 256, 256, 256])
+      }
+    }
+  }
+})

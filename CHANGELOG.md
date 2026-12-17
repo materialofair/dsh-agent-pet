@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.5
+
+- Use 月饼 for the dog in yellow and 布丁 for the dog in blue in the studio, preview and demos. Existing saved selections keep their identifiers.
+- Tuck the legs behind the vests and stagger footfalls, ear movement and tail motion during the trot. Let the dogs look up and tilt their heads at different times while waiting for approval.
+- Add 24-frame trot, head tilt and wave cycles to automatic mode and refresh the six-frame importable sheets.
+- Update all three 40-second videos and the full two-minute demonstration, including the original music and chapters.
+
 ## 0.5.0-yorkies.4
 
 - Add fireworks, a Christmas present, a rainbow shooting star, a butterfly, a snowman, magic and a confetti party.

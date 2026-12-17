@@ -132,3 +132,20 @@ test('the two-row parts atlas is a read-only resource, never a selectable pet', 
   assert.equal((await ui.call('/select', { key: 'parts' })).status, 400)
   assert.equal((await ui.status()).pet.id, 'auto')
 })
+
+test('old selection keys resolve to the correct names and motion is read-only', async t => {
+  const open = await fixture(t)
+  const ui = open()
+  for (const [key, name] of [['yellow', '月饼'], ['blue', '布丁']]) {
+    assert.equal((await ui.select(key)).pet.name, name)
+    assert.equal((await open().status()).pet.name, name)
+  }
+  const atlas = await ui.call('/avatar?dog=motion&v=5')
+  assert.equal(atlas.status, 200)
+  assert.equal(atlas.headers.get('content-type'), 'image/png')
+  const png = Buffer.from(await atlas.arrayBuffer())
+  assert.deepEqual(readPngSize(png), { width: 12 * 224, height: 12 * 224 })
+  assert.equal(png[25], 6)
+  assert.equal((await ui.call('/select', { key: 'motion' })).status, 400)
+  assert.equal((await ui.status()).pet.id, 'blue')
+})

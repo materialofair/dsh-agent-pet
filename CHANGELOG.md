@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.5.0-yorkies.7
+
+- Give 月饼 and 布丁 separate turns with their chibi friend. Let both dogs kiss her cheeks at the end.
+- Redraw the portrait with fine glasses, wispy bangs and a white flower clip. Add a side-facing seated pose, elbow bends and a two-handed resting pose.
+- Play the 24-second story or select its five scenes separately in the studio and offline preview. Keep the 16 dog-only games.
+- Replace the demo, soundtrack accents and screenshots. Test cast changes, paw contact, the ending and the guest artwork route.
+
 ## 0.5.0-yorkies.6
 
 - Add a chibi guest with articulated arms, a moving gaze and two heart-shaped light sticks.

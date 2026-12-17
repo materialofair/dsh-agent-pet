@@ -149,3 +149,16 @@ test('old selection keys resolve to the correct names and motion is read-only', 
   assert.equal((await ui.call('/select', { key: 'motion' })).status, 400)
   assert.equal((await ui.status()).pet.id, 'blue')
 })
+
+test('the guest is a transparent expression sheet, not a selectable pet', async t => {
+  const open = await fixture(t)
+  const ui = open()
+  const res = await ui.call('/avatar?dog=guest&v=7')
+  assert.equal(res.status, 200)
+  assert.equal(res.headers.get('content-type'), 'image/png')
+  const sheet = Buffer.from(await res.arrayBuffer())
+  assert.equal(sheet[25], 6)
+  assert.deepEqual(readPngSize(sheet), { width: 1254, height: 1254 })
+  assert.equal((await ui.call('/select', { key: 'guest' })).status, 400)
+  assert.equal((await ui.status()).pet.id, 'auto')
+})

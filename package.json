@@ -1,7 +1,7 @@
 {
   "name": "dsh-agent-pet",
-  "version": "0.5.0-yorkies.6",
-  "description": "Two Yorkies and their chibi friend for DSH Web, with eight agent poses and twenty playable scenes.",
+  "version": "0.5.0-yorkies.7",
+  "description": "Two Yorkies and their chibi friend for DSH Web, with eight agent poses and twenty-one playable scenes.",
   "keywords": [
     "deepseek-harness",
     "dsh-plugin",
